@@ -1,218 +1,268 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <title>Form Feedback PPDB</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+<?= $this->extend('template/template-frontend') ?>
+<?= $this->section('content') ?>
 
-    <!-- Bootstrap -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+  .fb-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    padding: 38px 0 32px;
+  }
 
-    <style>
-        body {
-            min-height: 100vh;
-            background: linear-gradient(135deg, #eef4ff, #f8f9fb);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
+  .topic-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    cursor: pointer;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ink-2);
+    margin: 0;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .topic-option:hover {
+    border-color: var(--indigo);
+    background: var(--surface-alt);
+  }
+  .topic-option input {
+    accent-color: var(--indigo);
+    width: 16px;
+    height: 16px;
+  }
 
-        .feedback-card {
-            width: 100%;
-            max-width: 720px;
-            background: #ffffff;
-            border-radius: 18px;
-            box-shadow: 0 20px 40px rgba(0,0,0,.08);
-            padding: 32px;
-        }
+  .preview-frame {
+    max-height: 200px;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--line);
+    object-fit: cover;
+  }
+</style>
 
-        .feedback-title {
-            font-weight: 700;
-            background: linear-gradient(90deg, #0d6efd, #20c997);
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-        }
-
-        .form-section {
-            margin-bottom: 1.25rem;
-        }
-
-        .form-label {
-            font-weight: 600;
-        }
-
-        .keluhan-item {
-            border: 1px solid #e5e7eb;
-            border-radius: 10px;
-            padding: 12px 14px;
-            cursor: pointer;
-            transition: all .2s ease;
-        }
-
-        .keluhan-item:hover {
-            border-color: #0d6efd;
-            background: #f8fbff;
-        }
-
-        .preview-img {
-            max-height: 200px;
-            border-radius: 12px;
-            border: 1px solid #ddd;
-        }
-
-        .btn-kirim {
-            padding: 14px;
-            font-size: 1.05rem;
-            font-weight: 600;
-        }
-    </style>
-</head>
-<body>
-
-<div class="feedback-card">
-
-    <div class="text-center mb-4">
-        <h3 class="feedback-title mb-1">Formulir Feedback</h3>
-        <div class="text-muted">Sampaikan masukan untuk peningkatan layanan PPDB</div>
+<section class="fb-header">
+    <div class="civic-container">
+        <div class="civic-kicker">Partisipasi &amp; Pengawasan Publik</div>
+        <h1 style="font-size:2rem; margin-bottom:6px;">Evaluasi Layanan PPDB</h1>
+        <p class="text-muted-civic mb-0" style="max-width:65ch;">
+            Sampaikan masukan, laporan kendala teknis, maupun saran peningkatan kualitas pelayanan PPDB SMA Wilayah Kabupaten Brebes.
+        </p>
     </div>
+</section>
 
-    <!-- Flash Message -->
-    <?php if (session()->getFlashdata('success')): ?>
-        <div class="alert alert-success">
-            <?= esc(session()->getFlashdata('success')) ?>
-        </div>
-    <?php endif; ?>
+<section style="padding: 36px 0 16px;">
+    <div class="civic-container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
 
-    <?php if (session()->getFlashdata('errors')): ?>
-        <div class="alert alert-danger">
-            <ul class="mb-0">
-                <?php foreach (session()->getFlashdata('errors') as $e): ?>
-                    <li><?= esc($e) ?></li>
-                <?php endforeach; ?>
-            </ul>
-        </div>
-    <?php endif; ?>
-
-    <form action="<?= site_url('feedback') ?>" method="post" enctype="multipart/form-data">
-        <?= csrf_field() ?>
-
-        <!-- Nama -->
-        <div class="form-section">
-            <label class="form-label">Nama</label>
-            <input type="text" name="nama" class="form-control form-control-lg"
-                   placeholder="Masukkan nama lengkap" value="<?= old('nama') ?>">
-        </div>
-
-        <!-- Jenis Kelamin -->
-        <div class="form-section">
-            <label class="form-label">Jenis Kelamin</label>
-            <div class="d-flex gap-4">
-                <div class="form-check">
-                    <input class="form-check-input" type="radio" name="jenis_kelamin" value="Laki-laki">
-                    <label class="form-check-label">Laki-laki</label>
-                </div>
-                <div class="form-check">
-                    <input class="form-check-input" type="radio" name="jenis_kelamin" value="Perempuan">
-                    <label class="form-check-label">Perempuan</label>
-                </div>
-            </div>
-        </div>
-
-        <!-- Keluhan -->
-        <div class="form-section">
-            <label class="form-label">Keluhan</label>
-            <div class="row g-2">
-                <?php
-                $opsi = [
-                    'Antrian terlalu lama',
-                    'Aplikasi lelet',
-                    'Pelayanan kurang'
-                ];
-                ?>
-                <?php foreach ($opsi as $o): ?>
-                    <div class="col-md-4">
-                        <label class="keluhan-item w-100">
-                            <input type="checkbox" class="form-check-input me-2" name="keluhan[]" value="<?= esc($o) ?>">
-                            <?= esc($o) ?>
-                        </label>
+                <?php if (session()->getFlashdata('success')): ?>
+                    <div class="civic-alert civic-alert-ok">
+                        <i class="fas fa-check-circle mt-1"></i>
+                        <div><?= esc(session()->getFlashdata('success')) ?></div>
                     </div>
-                <?php endforeach; ?>
+                <?php endif; ?>
+
+                <?php if (session()->getFlashdata('errors')): ?>
+                    <div class="civic-alert civic-alert-err">
+                        <i class="fas fa-exclamation-triangle mt-1"></i>
+                        <div>
+                            <div style="font-weight:700; margin-bottom:4px;">Mohon periksa kembali isian formulir:</div>
+                            <ul class="mb-0 pl-3">
+                                <?php foreach (session()->getFlashdata('errors') as $e): ?>
+                                    <li><?= esc($e) ?></li>
+                                <?php endforeach; ?>
+                            </ul>
+                        </div>
+                    </div>
+                <?php endif; ?>
+
+                <div class="civic-sheet">
+                    <div class="civic-sheet-head">
+                        <h2 class="civic-sheet-title">
+                            <i class="fas fa-clipboard-list" style="color:var(--indigo);"></i>
+                            <span>Formulir Masukan Masyarakat</span>
+                        </h2>
+                        <span class="civic-badge">Tercatat Resmi</span>
+                    </div>
+
+                    <div class="civic-sheet-body">
+                        <form action="<?= base_url('feedback') ?>" method="post" enctype="multipart/form-data">
+                            <?= csrf_field() ?>
+
+                            <div class="row">
+                                <div class="col-md-7 mb-3">
+                                    <label class="civic-label" for="fbNama">Nama Lengkap Pengirim <span class="req">*</span></label>
+                                    <input
+                                        type="text"
+                                        id="fbNama"
+                                        name="nama"
+                                        class="civic-input"
+                                        placeholder="Masukkan nama lengkap Anda"
+                                        value="<?= esc(old('nama')) ?>"
+                                        required
+                                    >
+                                </div>
+
+                                <div class="col-md-5 mb-3">
+                                    <label class="civic-label">Jenis Kelamin <span class="req">*</span></label>
+                                    <div class="d-flex gap-2">
+                                        <?php $oldJk = old('jenis_kelamin'); ?>
+                                        <label class="topic-option flex-fill">
+                                            <input type="radio" name="jenis_kelamin" value="Laki-laki" <?= $oldJk === 'Laki-laki' ? 'checked' : '' ?> required>
+                                            <span>Laki-laki</span>
+                                        </label>
+                                        <label class="topic-option flex-fill">
+                                            <input type="radio" name="jenis_kelamin" value="Perempuan" <?= $oldJk === 'Perempuan' ? 'checked' : '' ?> required>
+                                            <span>Perempuan</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Kategori Kendala / Keluhan -->
+                            <div class="mb-3">
+                                <label class="civic-label">Kategori Kendala / Evaluasi (Dapat pilih lebih dari satu)</label>
+                                <div class="row">
+                                    <?php
+                                    $opsi = [
+                                        'Antrian verifikasi lama',
+                                        'Respon sistem lambat',
+                                        'Informasi kurang jelas',
+                                        'Kendala unggah berkas',
+                                        'Pelayanan petugas',
+                                        'Saran pengembangan',
+                                    ];
+                                    ?>
+                                    <?php foreach ($opsi as $o): ?>
+                                        <div class="col-md-6 mb-2">
+                                            <label class="topic-option">
+                                                <input type="checkbox" name="keluhan[]" value="<?= esc($o) ?>">
+                                                <span><?= esc($o) ?></span>
+                                            </label>
+                                        </div>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+
+                            <!-- Domisili Pengirim -->
+                            <div class="mb-3 p-3" style="background:var(--surface-alt); border:1px solid var(--line-subtle); border-radius:var(--r-sm);">
+                                <div class="font-mono mb-2" style="font-size:0.72rem; font-weight:700; text-transform:uppercase; color:var(--ink-muted);">
+                                    Wilayah Domisili Pengirim
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-2">
+                                        <label class="civic-label">Provinsi</label>
+                                        <select class="civic-select" name="provinsi">
+                                            <option value="Jawa Tengah" selected>Jawa Tengah</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 mb-2">
+                                        <label class="civic-label">Kabupaten / Kota</label>
+                                        <select class="civic-select" name="kabupaten">
+                                            <option value="Brebes" selected>Kabupaten Brebes</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 mb-2 mb-md-0">
+                                        <label class="civic-label" for="fbKec">Kecamatan</label>
+                                        <select name="kecamatan" id="fbKec" class="civic-select">
+                                            <option value="" data-id="">— Pilih Kecamatan —</option>
+                                            <?php foreach (($kecamatan ?? []) as $kec): ?>
+                                                <option value="<?= esc($kec['nama_kecamatan']) ?>" data-id="<?= esc($kec['id_kecamatan']) ?>">
+                                                    <?= esc($kec['nama_kecamatan']) ?>
+                                                </option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="civic-label" for="fbDesa">Desa / Kelurahan</label>
+                                        <select name="desa" id="fbDesa" class="civic-select">
+                                            <option value="">— Pilih Desa / Kelurahan —</option>
+                                            <?php foreach (($desa ?? []) as $d): ?>
+                                                <option value="<?= esc($d['nama']) ?>" data-kec="<?= esc($d['id_kecamatan']) ?>">
+                                                    <?= esc($d['nama']) ?>
+                                                </option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Uraian -->
+                            <div class="mb-3">
+                                <label class="civic-label" for="fbKet">Uraian Masukan / Detail Kendala</label>
+                                <textarea
+                                    id="fbKet"
+                                    name="keterangan"
+                                    rows="4"
+                                    class="civic-textarea"
+                                    placeholder="Tuliskan kronologi kendala atau saran perbaikan layanan secara jelas..."
+                                ><?= esc(old('keterangan')) ?></textarea>
+                            </div>
+
+                            <!-- Lampiran Foto -->
+                            <div class="mb-4">
+                                <label class="civic-label" for="fotoInput">Lampiran Tangkapan Layar / Foto Pendukung (Opsional)</label>
+                                <input type="file" name="foto" class="civic-input" id="fotoInput" accept="image/*">
+                                <div class="civic-hint">Format JPG atau PNG, ukuran maksimal 2 MB.</div>
+                                <div class="mt-3 d-none" id="previewBox">
+                                    <img id="previewImg" class="preview-frame img-fluid" alt="Pratinjau lampiran">
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-end gap-2 pt-2" style="border-top:1px solid var(--line-subtle);">
+                                <a href="<?= base_url() ?>" class="btn-civic btn-civic-outline">Batal</a>
+                                <button type="submit" class="btn-civic btn-civic-primary">
+                                    <i class="fas fa-paper-plane"></i>
+                                    <span>Kirim Evaluasi</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
             </div>
         </div>
-
-        <!-- Alamat -->
-        <div class="form-section">
-            <label class="form-label">Alamat</label>
-            <select class="form-select mb-2" name="provinsi">
-                <option value="">Pilih Provinsi</option>
-                <option>Jawa Tengah</option>
-            </select>
-            <select class="form-select mb-2" name="kabupaten">
-                <option value="">Pilih Kabupaten / Kota</option>
-                <option>Brebes</option>
-            </select>
-            <select name="kecamatan" class="form-select mb-2">
-                <option value="">Pilih Kecamatan</option>
-                <?php foreach ($kecamatan as $kec): ?>
-                    <option value="<?= $kec['nama_kecamatan'] ?>">
-                        <?= $kec['nama_kecamatan'] ?>
-                    </option>
-                <?php endforeach; ?>
-            </select>
-
-            <select name="desa" class="form-select mb-2">
-                <option value="">Pilih Desa</option>
-                <?php foreach ($desa as $d): ?>
-                    <option value="<?= $d['nama'] ?>">
-                        <?= $d['nama'] ?>
-                    </option>
-                <?php endforeach; ?>
-            </select>
-
-        <!-- Upload Foto -->
-        <div class="form-section">
-            <label class="form-label">Unggah Foto (Opsional)</label>
-            <input type="file" name="foto" class="form-control" id="fotoInput" accept="image/*">
-            <div class="mt-3 d-none" id="previewBox">
-                <img id="previewImg" class="preview-img img-fluid">
-            </div>
-        </div>
-
-        <!-- Keterangan -->
-        <div class="form-section">
-            <label class="form-label">Keterangan</label>
-            <textarea name="keterangan" rows="4" class="form-control"
-                    placeholder="Tuliskan detail feedback..."><?= old('keterangan') ?></textarea>
-        </div>
-
-        <!-- Submit -->
-        <button type="submit" class="btn btn-primary w-100 btn-kirim">
-            Kirim Feedback
-        </button>
-    </form>
-
-    <div class="text-center mt-3 small text-muted">
-        Terima kasih atas partisipasi Anda 🙏
     </div>
+</section>
 
-</div>
+<?= $this->endSection() ?>
 
+<?= $this->section('script') ?>
 <script>
-    const fotoInput = document.getElementById('fotoInput');
-    const previewBox = document.getElementById('previewBox');
-    const previewImg = document.getElementById('previewImg');
+(function(){
+    var fotoInput = document.getElementById('fotoInput');
+    var previewBox = document.getElementById('previewBox');
+    var previewImg = document.getElementById('previewImg');
 
-    fotoInput.addEventListener('change', function () {
-        const file = this.files[0];
-        if (!file) {
-            previewBox.classList.add('d-none');
-            return;
-        }
-        previewImg.src = URL.createObjectURL(file);
-        previewBox.classList.remove('d-none');
-    });
+    if (fotoInput) {
+        fotoInput.addEventListener('change', function () {
+            var file = this.files && this.files[0];
+            if (!file) {
+                previewBox.classList.add('d-none');
+                return;
+            }
+            previewImg.src = URL.createObjectURL(file);
+            previewBox.classList.remove('d-none');
+        });
+    }
+
+    // Dynamic Kecamatan -> Desa filter
+    var kecSel = document.getElementById('fbKec');
+    var desaSel = document.getElementById('fbDesa');
+    if (kecSel && desaSel) {
+        var allOptions = Array.prototype.slice.call(desaSel.querySelectorAll('option[data-kec]'));
+        kecSel.addEventListener('change', function(){
+            var selectedOpt = kecSel.options[kecSel.selectedIndex];
+            var kecId = selectedOpt ? selectedOpt.getAttribute('data-id') : '';
+            desaSel.innerHTML = '<option value="">— Pilih Desa / Kelurahan —</option>';
+            allOptions.forEach(function(opt){
+                if (!kecId || opt.getAttribute('data-kec') === kecId) {
+                    desaSel.appendChild(opt.cloneNode(true));
+                }
+            });
+        });
+    }
+})();
 </script>
-
-</body>
-</html>
+<?= $this->endSection() ?>

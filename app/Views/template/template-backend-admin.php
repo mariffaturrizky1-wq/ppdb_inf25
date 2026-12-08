@@ -1,257 +1,205 @@
 <?php
-$seg1 = service('uri')->getSegment(1); // contoh: admin, profile, validasi
-$seg2 = service('uri')->getSegment(2); // contoh: validasi (kalau /admin/validasi)
-$level = session()->get('level');      // admin / user
-$nama  = session()->get('nama_user') ?? 'User';
-$foto  = session()->get('foto');       // kalau kamu simpan path foto
-?>
+$seg1  = service('uri')->getSegment(1);
+$seg2  = service('uri')->getSegment(2);
+$level = session()->get('level');
+$nama  = session()->get('nama_user') ?? 'Pengguna';
+$email = session()->get('email') ?? '';
+$foto  = session()->get('foto');
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title><?= $title ?? 'No Title' ?> | <?= $subtitle ?? '' ?></title>
-
-  <!-- Google Font -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
-
-  <!-- Font Awesome -->
-  <link rel="stylesheet" href="<?= base_url('assets/AdminLTE/plugins/fontawesome-free/css/all.min.css')?>">
-
-  <!-- AdminLTE -->
-  <link rel="stylesheet" href="<?= base_url('assets/AdminLTE/dist/css/adminlte.min.css')?>">
-
-  <!-- Optional custom CSS -->
-  <link rel="stylesheet" href="<?= base_url('assets/AdminLTE/dist/css/sidebar-premium.css') ?>">
-  <link rel="stylesheet" href="<?= base_url('assets/AdminLTE/dist/css/school-theme.css') ?>">
-
-  <style>
-    /* Biar sidebar lebih enak dilihat (opsional) */
-    .brand-link { border-bottom: 1px solid rgba(255,255,255,.08); }
-    .nav-sidebar .nav-link { border-radius: 10px; margin: 2px 6px; }
-    .nav-sidebar .nav-link.active { box-shadow: 0 6px 14px rgba(0,0,0,.25); }
-    .badge-role{
-      font-size: 11px;
-      padding: 4px 8px;
-      border-radius: 999px;
-      background: rgba(255,255,255,.12);
-      border: 1px solid rgba(255,255,255,.12);
-      color: #fff;
+// Resolve profile photo cleanly whether stored as full path or filename
+$fotoUrl = null;
+if (!empty($foto)) {
+    if (strpos($foto, 'http') === 0) {
+        $fotoUrl = $foto;
+    } elseif (strpos($foto, 'uploads/') === 0) {
+        $fotoUrl = base_url($foto);
+    } else {
+        $fotoUrl = base_url('uploads/profile/' . $foto);
     }
-  </style>
+}
+$initial = mb_strtoupper(mb_substr(trim((string) $nama) ?: 'U', 0, 1));
+?>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><?= esc($title ?? 'PPDB SMA Brebes') ?><?= !empty($subtitle) ? ' — ' . esc($subtitle) : '' ?></title>
+
+    <!-- Bootstrap 4.6 & DataTables CSS (Local) -->
+    <link rel="stylesheet" href="<?= base_url('assets/AdminLTE/dist/css/adminlte.min.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/AdminLTE/plugins/datatables-bs4/css/dataTables.bootstrap4.min.css') ?>">
+    <!-- Font Awesome 5 (Local) + Font Awesome 6.5 (CDN) -->
+    <link rel="stylesheet" href="<?= base_url('assets/AdminLTE/plugins/fontawesome-free/css/all.min.css') ?>">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- PPDB Brebes Civic Editorial Design System -->
+    <link rel="stylesheet" href="<?= base_url('assets/css/ppdb-civic.css') ?>">
 </head>
+<body>
 
-<body class="hold-transition sidebar-mini">
-<div class="wrapper">
+<div class="ws-layout">
+    <div class="ws-backdrop" id="wsBackdrop"></div>
 
-  <!-- Navbar -->
-  <nav class="main-header navbar navbar-expand navbar-white navbar-light">
-    <div class="container-fluid">
+    <!-- SIDEBAR RAIL -->
+    <aside class="ws-sidebar" id="wsSidebar">
+        <a href="<?= ($level === 'admin') ? base_url('admin') : base_url('profile') ?>" class="ws-brand">
+            <div class="ws-brand-mark">
+                <i class="fas fa-landmark"></i>
+            </div>
+            <div class="ws-brand-text">
+                <strong>PPDB SMA BREBES</strong>
+                <span><?= ($level === 'admin') ? 'Panel Operator & Verifikator' : 'Ruang Peserta Didik' ?></span>
+            </div>
+        </a>
 
-      <div class="d-flex align-items-center gap-2">
-        <h5 class="mb-0 font-weight-bold">Sistem PPDB Online</h5>
-        <span class="badge-role text-uppercase"><?= esc($level ?? '-') ?></span>
-      </div>
-
-      <ul class="navbar-nav ml-auto">
-        <li class="nav-item">
-          <a class="nav-link" href="<?= base_url('auth/logout') ?>">
-            <i class="fas fa-sign-out-alt"></i> Logout
-          </a>
-        </li>
-      </ul>
-    </div>
-  </nav>
-  <!-- /.navbar -->
-
-  <!-- Sidebar -->
-  <aside class="main-sidebar sidebar-dark-primary elevation-4">
-
-    <!-- Brand -->
-    <a href="<?= ($level === 'admin') ? base_url('admin') : base_url('profile') ?>" class="brand-link">
-      <img src="<?= base_url('assets/AdminLTE/dist/img/AdminLTELogo.png')?>"
-           alt="AdminLTE Logo"
-           class="brand-image img-circle elevation-3"
-           style="opacity: .8">
-      <span class="brand-text font-weight-light">PPDB Online</span>
-    </a>
-
-    <div class="sidebar">
-
-      <!-- User panel -->
-      <div class="user-panel mt-3 pb-3 mb-3 d-flex">
-        <div class="image">
-          <?php if (!empty($foto)): ?>
-            <img src="<?= base_url($foto) ?>" class="img-circle elevation-2" alt="User Image">
-          <?php else: ?>
-            <img src="<?= base_url('assets/AdminLTE/dist/img/user2-160x160.jpg')?>" class="img-circle elevation-2" alt="User Image">
-          <?php endif; ?>
+        <div class="ws-user-card">
+            <?php if ($fotoUrl): ?>
+                <img src="<?= esc($fotoUrl) ?>" alt="Foto" class="ws-avatar">
+            <?php else: ?>
+                <div class="ws-avatar"><?= esc($initial) ?></div>
+            <?php endif; ?>
+            <div class="ws-user-meta">
+                <div class="ws-user-name" title="<?= esc($nama) ?>"><?= esc($nama) ?></div>
+                <div class="ws-user-role"><?= ($level === 'admin') ? 'Administrator' : 'Calon Peserta' ?></div>
+            </div>
         </div>
-        <div class="info">
-          <a href="#" class="d-block"><?= esc($nama) ?></a>
-          <small class="text-muted text-uppercase"><?= esc($level ?? '-') ?></small>
-        </div>
-      </div>
 
-      <!-- MENU -->
-      <nav class="mt-3">
-        <ul class="nav nav-pills nav-sidebar flex-column" role="menu">
+        <nav class="ws-nav">
+            <?php if ($level === 'user'): ?>
+                <div class="ws-nav-section">Tahapan Peserta</div>
 
-          <?php if ($level === 'user'): ?>
-            <!-- ================= MENU SISWA ================= -->
+                <a href="<?= base_url('profile') ?>" class="ws-nav-item <?= ($seg1 === 'profile') ? 'active' : '' ?>">
+                    <i class="fas fa-id-badge"></i>
+                    <span>Biodata &amp; Kartu Peserta</span>
+                </a>
 
-            <li class="nav-header">MENU SISWA</li>
+                <a href="<?= base_url('informasi-ppdb') ?>" class="ws-nav-item <?= ($seg1 === 'informasi-ppdb') ? 'active' : '' ?>">
+                    <i class="fas fa-book-open"></i>
+                    <span>Panduan &amp; Jadwal PPDB</span>
+                </a>
 
-            <li class="nav-item">
-              <a href="<?= base_url('profile') ?>"
-                 class="nav-link <?= ($seg1 === 'profile') ? 'active' : '' ?>">
-                <i class="nav-icon fas fa-user"></i>
-                <p>Profile Siswa</p>
-              </a>
-            </li>
+                <a href="<?= base_url('pendaftaran') ?>" class="ws-nav-item <?= ($seg1 === 'pendaftaran') ? 'active' : '' ?>">
+                    <i class="fas fa-file-signature"></i>
+                    <span>Formulir Pendaftaran</span>
+                </a>
 
-            
+                <a href="<?= base_url('validasi') ?>" class="ws-nav-item <?= (in_array(strtolower($seg1), ['validasi', 'perbaikan'], true)) ? 'active' : '' ?>">
+                    <i class="fas fa-clipboard-check"></i>
+                    <span>Status &amp; Bukti Validasi</span>
+                </a>
 
-            <li class="nav-item">
-              <a href="<?= base_url('informasi-ppdb') ?>"
-                 class="nav-link <?= ($seg1 === 'informasi-ppdb') ? 'active' : '' ?>">
-                <i class="nav-icon fas fa-user-graduate"></i>
-                <p>Informasi PPDB</p>
-              </a>
-            </li>
+                <div class="ws-nav-section">Asesmen Minat</div>
 
-            <li class="nav-item">
-              <a href="<?= base_url('pendaftaran') ?>"
-                 class="nav-link <?= ($seg1 === 'pendaftaran') ? 'active' : '' ?>">
-                <i class="nav-icon fas fa-pencil-alt"></i>
-                <p>Pendaftaran</p>
-              </a>
-            </li>
+                <a href="<?= base_url('matching-jurusan') ?>" class="ws-nav-item <?= ($seg1 === 'matching-jurusan') ? 'active' : '' ?>">
+                    <i class="fas fa-compass"></i>
+                    <span>Rekomendasi Jurusan</span>
+                    <span class="ws-nav-tag">FITUR</span>
+                </a>
 
-            <li class="nav-item">
-              <a href="<?= base_url('validasi') ?>"
-                 class="nav-link <?= ($seg1 === 'validasi') ? 'active' : '' ?>">
-                <i class="nav-icon fas fa-check-circle"></i>
-                <p>Status Validasi</p>
-              </a>
-            </li>
+            <?php elseif ($level === 'admin'): ?>
+                <div class="ws-nav-section">Manajemen PPDB</div>
 
-            <li class="nav-item mt-2">
-              <a href="<?= base_url('matching-jurusan') ?>"
-              class="nav-link <?= ($seg1 === 'matching-jurusan') ? 'active' : '' ?>"
-              style="background:linear-gradient(135deg, rgba(246,211,101,.18), rgba(94,231,255,.12));
-                      border:1px solid rgba(255,255,255,.10);">
-              <i class="nav-icon fas fa-compass"></i>
-              <p>
-                Matching Jurusan
-                <span class="right badge badge-warning">NEW</span>
-              </p>
+                <a href="<?= base_url('admin') ?>" class="ws-nav-item <?= ($seg1 === 'admin' && empty($seg2)) ? 'active' : '' ?>">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Ringkasan Operasional</span>
+                </a>
+
+                <a href="<?= base_url('admin/validasi') ?>" class="ws-nav-item <?= ($seg1 === 'admin' && $seg2 === 'validasi') ? 'active' : '' ?>">
+                    <i class="fas fa-user-check"></i>
+                    <span>Validasi Pendaftar</span>
+                </a>
+
+                <a href="<?= base_url('sekolah') ?>" class="ws-nav-item <?= ($seg1 === 'sekolah') ? 'active' : '' ?>">
+                    <i class="fas fa-school"></i>
+                    <span>Data Sekolah &amp; Kuota</span>
+                </a>
+
+                <a href="<?= base_url('admin/feedback') ?>" class="ws-nav-item <?= ($seg1 === 'admin' && $seg2 === 'feedback') ? 'active' : '' ?>">
+                    <i class="fas fa-inbox"></i>
+                    <span>Kotak Masuk Evaluasi</span>
+                </a>
+            <?php else: ?>
+                <a href="<?= base_url('auth/login') ?>" class="ws-nav-item">
+                    <i class="fas fa-sign-in-alt"></i>
+                    <span>Masuk Akun</span>
+                </a>
+            <?php endif; ?>
+        </nav>
+
+        <div class="ws-sidebar-foot">
+            <a href="<?= base_url() ?>" class="ws-nav-item" style="margin-bottom:0;">
+                <i class="fas fa-globe"></i>
+                <span>Lihat Portal Publik</span>
             </a>
-          </li>
-
-
-          <?php elseif ($level === 'admin'): ?>
-            <!-- ================= MENU ADMIN ================= -->
-
-            <li class="nav-header">MENU ADMIN</li>
-
-            <li class="nav-item">
-              <a href="<?= base_url('admin') ?>"
-                 class="nav-link <?= ($seg1 === 'admin' && empty($seg2)) ? 'active' : '' ?>">
-                <i class="nav-icon fas fa-tachometer-alt"></i>
-                <p>Dashboard</p>
-              </a>
-            </li>
-
-            <li class="nav-item">
-              <a href="<?= base_url('admin/validasi') ?>"
-                 class="nav-link <?= ($seg1 === 'admin' && $seg2 === 'validasi') ? 'active' : '' ?>">
-                <i class="nav-icon fas fa-user-check"></i>
-                <p>Validasi Pendaftar</p>
-              </a>
-            </li>
-
-            <li class="nav-item">
-              <a href="<?= base_url('admin/feedback') ?>"
-                 class="nav-link <?= ($seg1 === 'admin' && $seg2 === 'feedback') ? 'active' : '' ?>">
-                <i class="nav-icon fas fa-comment-dots"></i>
-                <p>Feedback</p>
-              </a>
-            </li>
-
-            <!-- (opsional) menu lain admin -->
-            <li class="nav-item">
-              <a href="<?= base_url('sekolah') ?>"
-                 class="nav-link <?= ($seg1 === 'sekolah') ? 'active' : '' ?>">
-                <i class="nav-icon fas fa-school"></i>
-                <p>Kelola Sekolah</p>
-              </a>
-            </li>
-
-          <?php else: ?>
-            <!-- Kalau belum login -->
-            <li class="nav-item">
-              <a href="<?= base_url('auth/login') ?>" class="nav-link">
-                <i class="nav-icon fas fa-sign-in-alt"></i>
-                <p>Login</p>
-              </a>
-            </li>
-          <?php endif; ?>
-
-        </ul>
-      </nav>
-
-    </div>
-  </aside>
-
-  <!-- Content Wrapper -->
-  <div class="content-wrapper">
-
-    <div class="content-header">
-      <div class="container-fluid">
-        <div class="row mb-2">
-          <div class="col-sm-6">
-            <h1 class="m-0"><?= $subtitle ?? '' ?></h1>
-          </div>
+            <a href="<?= base_url('auth/logout') ?>" class="ws-nav-item" style="margin-bottom:0; color:#FCA5A5 !important;">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Keluar Sesi</span>
+            </a>
         </div>
-      </div>
+    </aside>
+
+    <!-- WORKSPACE MAIN AREA -->
+    <div class="ws-main">
+        <header class="ws-topbar">
+            <div class="ws-topbar-left">
+                <button type="button" class="ws-burger" id="wsBurger" aria-label="Toggle Menu">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div>
+                    <div class="ws-breadcrumb">
+                        PPDB SMA BREBES / <?= esc(strtoupper($level ?? 'PORTAL')) ?>
+                    </div>
+                    <h1 class="ws-page-heading"><?= esc($subtitle ?? $title ?? 'Ruang Kerja') ?></h1>
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+                <span class="civic-badge civic-badge-indigo d-none d-sm-inline-flex">
+                    <span class="civic-badge-dot"></span>
+                    TA 2025/2026
+                </span>
+                <a href="<?= base_url('auth/logout') ?>" class="btn-civic btn-civic-outline btn-civic-sm">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span class="d-none d-md-inline">Keluar</span>
+                </a>
+            </div>
+        </header>
+
+        <main class="ws-content">
+            <?= $this->renderSection('content') ?>
+        </main>
+
+        <footer class="ws-footer">
+            <div>Sistem Penerimaan Peserta Didik Baru SMA Wilayah Kabupaten Brebes</div>
+            <div class="font-mono">SESI AKTIF: <?= esc($email ?: $nama) ?></div>
+        </footer>
     </div>
-
-    <div class="content">
-      <div class="container-fluid">
-        <div class="row">
-          <?= $this->renderSection('content') ?>
-        </div>
-      </div>
-    </div>
-
-  </div>
-
-  <!-- Footer -->
-  <footer class="main-footer">
-    <div class="float-right d-none d-sm-inline">
-      Anything you want
-    </div>
-    <strong>Copyright &copy; 2014-2020
-      <a href="https://adminlte.io">AdminLTE.io</a>.
-    </strong> All rights reserved.
-  </footer>
-
 </div>
 
-<!-- Scripts -->
-<script src="<?= base_url('assets/AdminLTE/plugins/jquery/jquery.min.js')?>"></script>
-
+<script src="<?= base_url('assets/AdminLTE/plugins/jquery/jquery.min.js') ?>"></script>
 <script src="<?= base_url('assets/AdminLTE/plugins/datatables/jquery.dataTables.min.js') ?>"></script>
 <script src="<?= base_url('assets/AdminLTE/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js') ?>"></script>
-<script src="<?= base_url('assets/AdminLTE/plugins/datatables-responsive/js/dataTables.responsive.min.js') ?>"></script>
-<script src="<?= base_url('assets/AdminLTE/plugins/datatables-responsive/js/responsive.bootstrap4.min.js') ?>"></script>
-
-<script src="<?= base_url('assets/AdminLTE/plugins/bootstrap/js/bootstrap.bundle.min.js')?>"></script>
-<script src="<?= base_url('assets/AdminLTE/dist/js/adminlte.min.js')?>"></script>
-
+<script src="<?= base_url('assets/AdminLTE/plugins/bootstrap/js/bootstrap.bundle.min.js') ?>"></script>
+<script>
+    (function(){
+        var burger = document.getElementById('wsBurger');
+        var sidebar = document.getElementById('wsSidebar');
+        var backdrop = document.getElementById('wsBackdrop');
+        function closeMenu(){
+            sidebar && sidebar.classList.remove('open');
+            backdrop && backdrop.classList.remove('open');
+        }
+        if (burger && sidebar) {
+            burger.addEventListener('click', function(){
+                sidebar.classList.toggle('open');
+                backdrop && backdrop.classList.toggle('open');
+            });
+        }
+        if (backdrop) {
+            backdrop.addEventListener('click', closeMenu);
+        }
+    })();
+</script>
 <?= $this->renderSection('script') ?>
-
 </body>
 </html>

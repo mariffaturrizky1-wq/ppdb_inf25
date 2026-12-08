@@ -30,6 +30,8 @@ class InformasiPpdb extends BaseController
             ->getResultArray();
 
         $data = [
+            'title'      => 'Informasi PPDB',
+            'subtitle'   => 'Panduan Resmi, Alur, & Jadwal Pelaksanaan',
             'judul'      => 'Informasi PPDB',
             'alur'       => $this->alurModel->where('aktif', 1)->orderBy('langkah', 'ASC')->findAll(),
             'jadwal'     => $this->jadwalModel->where('aktif', 1)->orderBy('urutan', 'ASC')->findAll(),

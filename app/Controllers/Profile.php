@@ -31,8 +31,9 @@ class Profile extends BaseController
         }
 
         return view('profile/index', [
-            'title'   => 'Profile Siswa',
-            'profile' => $profile
+            'title'    => 'Profil Peserta',
+            'subtitle' => 'Biodata & Kartu Identitas Peserta',
+            'profile'  => $profile
         ]);
     }
 
@@ -96,9 +97,11 @@ public function update()
         }
 
         $data['foto'] = $newName;
+        session()->set('foto', 'uploads/profile/' . $newName);
     }
 
     $profileModel->where('id_user', $id_user)->set($data)->update();
+    session()->set('nama_user', $data['nama_lengkap']);
 
     return redirect()->to(base_url('profile'))->with('success', 'Profil berhasil disimpan.');
 }

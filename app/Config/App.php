@@ -18,6 +18,37 @@ class App extends BaseConfig
      */
     public string $baseURL = 'http://localhost/ppdb_inf25/public/';
 
+    public function __construct()
+    {
+        parent::__construct();
+
+        if (! empty($_SERVER['HTTP_HOST'])) {
+            $scheme    = (! empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+            $rawHost   = $_SERVER['HTTP_HOST'];
+            [$hostOnly, $port] = array_pad(explode(':', $rawHost, 2), 2, null);
+
+            $scriptDir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/'));
+            $scriptDir = ($scriptDir === '/' || $scriptDir === '.') ? '' : rtrim($scriptDir, '/');
+
+            $reqPath = parse_url('http://dummy' . ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH) ?: '/';
+
+            // If root .htaccess internally forwarded to /public, strip /public from baseURL so clean root URLs stay clean
+            if ($scriptDir !== '' && str_ends_with($scriptDir, '/public') && ! str_starts_with($reqPath, $scriptDir)) {
+                $parentDir = str_replace('\\', '/', dirname($scriptDir));
+                $scriptDir = ($parentDir === '/' || $parentDir === '.') ? '' : rtrim($parentDir, '/');
+            }
+
+            // PHP's FILTER_VALIDATE_URL rejects underscores in local .test hostnames (e.g. ppdb_inf25.test).
+            // Register the real host in $allowedHostnames so CodeIgniter's SiteURI applies it after validation.
+            $safeHost = str_replace('_', '-', $hostOnly) . ($port !== null ? ':' . $port : '');
+            if (str_contains($hostOnly, '_') && ! in_array($hostOnly, $this->allowedHostnames, true)) {
+                $this->allowedHostnames[] = $hostOnly;
+            }
+
+            $this->baseURL = $scheme . '://' . $safeHost . $scriptDir . '/';
+        }
+    }
+
 
     /**
      * Allowed Hostnames in the Site URL other than the hostname in the baseURL.
@@ -41,7 +72,7 @@ class App extends BaseConfig
      * something else. If you have configured your web server to remove this file
      * from your site URIs, set this variable to an empty string.
      */
-    public string $indexPage = 'index.php';
+    public string $indexPage = '';
 
     /**
      * --------------------------------------------------------------------------

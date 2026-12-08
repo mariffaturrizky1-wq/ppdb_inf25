@@ -1,542 +1,348 @@
 <?= $this->extend('template/template-backend-admin') ?>
 <?= $this->section('content') ?>
 
-<style>
-  :root{
-    --brand:#0b3a7a;
-    --brand2:#062b58;
-    --gold:#f4c542;
-    --bg:#f3f6fb;
-    --text:#0f172a;
-    --muted:#64748b;
-    --border: rgba(15,23,42,.10);
-    --card: rgba(255,255,255,.96);
-  }
-
-  /* Layout tighten */
-  .ppdb-wrap{
-    max-width: 1200px;
-    margin: 0 auto;
-  }
-
-  /* HERO (government look) */
-  .ppdb-hero{
-    border-radius: 18px;
-    border: 1px solid var(--border);
-    background:
-      radial-gradient(900px 340px at 10% 0%, rgba(11,58,122,.16), transparent 58%),
-      radial-gradient(760px 320px at 90% 30%, rgba(244,197,66,.16), transparent 55%),
-      linear-gradient(180deg, rgba(255,255,255,.96), rgba(255,255,255,.90));
-    padding: 18px;
-    position: relative;
-    overflow: hidden;
-  }
-  .ppdb-hero:after{
-    content:"";
-    position:absolute; inset:auto -120px -140px auto;
-    width: 320px; height: 320px;
-    background: radial-gradient(circle, rgba(244,197,66,.25), transparent 65%);
-    transform: rotate(12deg);
-    pointer-events:none;
-  }
-  .hero-title{ font-weight: 950; margin: 2px 0 2px; color: var(--text); }
-  .hero-sub{ margin:0; color: var(--muted); }
-  .hero-chip{
-    display:inline-flex; align-items:center; gap:.45rem;
-    border-radius:999px; padding:.3rem .7rem;
-    border:1px solid rgba(0,0,0,.08);
-    background: rgba(255,255,255,.78);
-    font-size:.82rem;
-    color: var(--text);
-  }
-  .hero-kop{
-    display:flex; align-items:center; gap: 12px;
-  }
-  .kop-badge{
-    width: 52px; height: 52px; border-radius: 16px;
-    display:grid; place-items:center;
-    background: rgba(11,58,122,.08);
-    border:1px solid rgba(11,58,122,.12);
-    color: var(--brand);
-    font-size: 22px;
-  }
-  .account-box{
-    text-align:right;
-    color: var(--muted);
-    font-size: 13px;
-  }
-  .account-box b{ color: var(--text); }
-
-  /* Cards */
-  .cardx{
-    border-radius: 18px;
-    border: 1px solid var(--border);
-    background: var(--card);
-    box-shadow: 0 12px 40px rgba(0,0,0,.06);
-    overflow: hidden;
-  }
-  .cardx-head{
-    padding: 14px 16px;
-    background: linear-gradient(90deg, rgba(11,58,122,.08), rgba(244,197,66,.10));
-    border-bottom: 1px solid var(--border);
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap: 10px;
-  }
-  .cardx-title{
-    margin:0;
-    font-weight: 950;
-    color: var(--text);
-    display:flex;
-    align-items:center;
-    gap:.65rem;
-  }
-  .ico{
-    width: 36px; height: 36px; border-radius: 14px;
-    display:grid; place-items:center;
-    background: rgba(244,197,66,.18);
-    border: 1px solid rgba(244,197,66,.30);
-    font-size: 16px;
-  }
-  .cardx-body{ padding: 16px; }
-
-  /* Sections inside form */
-  .section{
-    border: 1px solid rgba(0,0,0,.06);
-    border-radius: 16px;
-    padding: 14px;
-    background: rgba(255,255,255,.72);
-    margin-bottom: 12px;
-  }
-  .section-h{
-    font-weight: 950;
-    color: var(--text);
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap: 10px;
-    margin-bottom: 10px;
-  }
-  .section-h small{ color: var(--muted); font-weight: 700; }
-
-  /* Form controls */
-  .form-label{ font-weight: 900; color:#1f2937; margin-bottom: .35rem; }
-  .form-control, .form-select{
-    border-radius: 12px;
-    border-color: rgba(0,0,0,.12);
-    padding: .62rem .8rem;
-    background: rgba(255,255,255,.96);
-  }
-  .form-control:focus, .form-select:focus{
-    border-color: rgba(11,58,122,.35);
-    box-shadow: 0 0 0 .2rem rgba(11,58,122,.10);
-  }
-
-  /* Buttons */
-  .btn-brand{
-    border-radius: 12px;
-    background: linear-gradient(180deg, var(--brand), var(--brand2));
-    border: none;
-    font-weight: 950;
-    padding: .72rem 1rem;
-    color:#fff;
-  }
-  .btn-brand:hover{ filter: brightness(.97); color:#fff; }
-  .btn-soft{
-    border-radius: 12px;
-    border: 1px solid rgba(11,58,122,.20);
-    background: rgba(11,58,122,.08);
-    color: var(--brand);
-    font-weight: 950;
-    padding: .72rem 1rem;
-  }
-  .btn-soft:hover{ background: rgba(11,58,122,.12); color: var(--brand); }
-
-  /* Upload area */
-  .filebox{
-    border: 1px dashed rgba(0,0,0,.18);
-    background: rgba(255,255,255,.78);
-    border-radius: 16px;
-    padding: 12px;
-    display:flex;
-    gap: 12px;
-    align-items:center;
-  }
-  .photo{
-    width: 92px; height: 92px;
-    border-radius: 18px;
-    object-fit: cover;
-    border: 1px solid rgba(0,0,0,.12);
-    background: #fff;
-  }
-  .photo-empty{
-    width: 92px; height: 92px;
-    border-radius: 18px;
-    border: 1px dashed rgba(0,0,0,.25);
-    display:grid; place-items:center;
-    color: var(--muted);
-    font-weight: 900;
-    background: rgba(255,255,255,.75);
-  }
-  .filebtn{
-    border-radius: 12px;
-    border: 1px solid rgba(11,58,122,.22);
-    background: rgba(11,58,122,.08);
-    color: var(--brand);
-    padding: .55rem .85rem;
-    font-weight: 950;
-    cursor: pointer;
-    white-space: nowrap;
-    display:inline-flex;
-    align-items:center;
-    gap:8px;
-  }
-  .filename{
-    font-weight: 800;
-    color: #334155;
-    overflow:hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    max-width: 100%;
-  }
-  input[type="file"]{ display:none; }
-
-  /* Right ID card */
-  .id-wrap{ padding: 16px; }
-  .id-card{
-    border-radius: 18px;
-    border: 1px solid rgba(0,0,0,.08);
-    background:
-      radial-gradient(600px 220px at 20% 0%, rgba(11,58,122,.10), transparent 55%),
-      linear-gradient(180deg, rgba(255,255,255,.96), rgba(255,255,255,.92));
-    padding: 14px;
-  }
-  .id-top{
-    display:flex;
-    gap: 12px;
-    align-items:center;
-    padding-bottom: 12px;
-    border-bottom: 1px dashed rgba(0,0,0,.12);
-    margin-bottom: 10px;
-  }
-  .id-name{ font-weight: 950; color: var(--text); line-height: 1.2; }
-  .id-meta{ color: var(--muted); font-size: 12px; }
-  .kv{
-    display:flex;
-    justify-content:space-between;
-    gap: 14px;
-    padding: 9px 0;
-    border-bottom: 1px dashed rgba(0,0,0,.10);
-    color: #334155;
-    font-weight: 850;
-    font-size: 13px;
-  }
-  .kv span{ color: var(--muted); font-weight: 750; text-align:right; }
-  .kv:last-child{ border-bottom: none; }
-
-  .progressx{
-    height: 10px;
-    border-radius: 999px;
-    background: rgba(0,0,0,.08);
-    overflow:hidden;
-  }
-  .progressx > div{
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, var(--brand), var(--gold));
-  }
-
-  .note{
-    border-radius: 16px;
-    border: 1px solid rgba(244,197,66,.35);
-    background: rgba(244,197,66,.12);
-    padding: 12px 12px;
-    color: #5a4500;
-    font-weight: 800;
-    font-size: 14px;
-  }
-
-  /* make it feel premium */
-  .shadow-soft{ box-shadow: 0 16px 50px rgba(0,0,0,.08); }
-</style>
-
 <?php
-  $foto = $profile['foto'] ?? null;
-  $fotoUrl = $foto ? base_url('uploads/profile/'.$foto) : null;
+$foto    = $profile['foto'] ?? null;
+$fotoUrl = $foto ? base_url('uploads/profile/' . $foto) : null;
+$nm      = $profile['nama_lengkap'] ?? session()->get('nama_user') ?? '-';
+$email   = session()->get('email') ?? '-';
 
-  $nm = $profile['nama_lengkap'] ?? '-';
-  $email = session()->get('email');
-
-  $filled = 0; $total = 6;
-  if (!empty($profile['nama_lengkap'])) $filled++;
-  if (!empty($profile['asal_sekolah'])) $filled++;
-  if (!empty($profile['tanggal_lahir'])) $filled++;
-  if (!empty($profile['alamat'])) $filled++;
-  if (!empty($profile['no_hp'])) $filled++;
-  if (!empty($profile['foto'])) $filled++;
-  $percent = (int) round(($filled/$total)*100);
+$filled = 0;
+$total  = 6;
+if (!empty($profile['nama_lengkap']))  $filled++;
+if (!empty($profile['asal_sekolah']))  $filled++;
+if (!empty($profile['tanggal_lahir'])) $filled++;
+if (!empty($profile['alamat']))        $filled++;
+if (!empty($profile['no_hp']))         $filled++;
+if (!empty($profile['foto']))          $filled++;
+$percent = (int) round(($filled / $total) * 100);
 ?>
 
-<div class="col-12">
-  <div class="ppdb-wrap">
+<style>
+  .id-card-official {
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-md);
+    overflow: hidden;
+    box-shadow: var(--shadow-xs);
+  }
 
-    <!-- HERO -->
-    <div class="ppdb-hero mb-3 shadow-soft">
-      <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
-        <div class="hero-kop">
-          <div class="kop-badge">🏛️</div>
-          <div>
-            <div class="d-flex flex-wrap gap-2 mb-1">
-              <span class="hero-chip">Portal PPDB</span>
-              <span class="hero-chip">Profil Peserta</span>
-              <span class="hero-chip">2025/2026</span>
+  .id-card-banner {
+    background: var(--indigo-deep);
+    color: #FFFFFF;
+    padding: 16px 18px;
+    border-bottom: 3px solid var(--terracotta);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .id-photo-box {
+    width: 84px;
+    height: 104px;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--line-strong);
+    background: var(--paper);
+    object-fit: cover;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-faint);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .kv-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 0;
+    border-bottom: 1px dashed var(--line-subtle);
+    font-size: 0.84rem;
+  }
+  .kv-row:last-child {
+    border-bottom: none;
+  }
+
+  .upload-well {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px;
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--r-sm);
+    background: var(--surface-alt);
+  }
+
+  .meter-track {
+    height: 8px;
+    border-radius: 4px;
+    background: var(--paper-warm);
+    overflow: hidden;
+  }
+  .meter-fill {
+    height: 100%;
+    background: var(--indigo);
+    transition: width 0.3s ease;
+  }
+</style>
+
+<?php if (session()->getFlashdata('success')): ?>
+    <div class="civic-alert civic-alert-ok">
+        <i class="fas fa-check-circle mt-1"></i>
+        <div><?= esc(session()->getFlashdata('success')) ?></div>
+    </div>
+<?php endif; ?>
+
+<?php if (session()->getFlashdata('pesan')): ?>
+    <div class="civic-alert civic-alert-warn">
+        <i class="fas fa-info-circle mt-1"></i>
+        <div><?= esc(session()->getFlashdata('pesan')) ?></div>
+    </div>
+<?php endif; ?>
+
+<?php if (session()->getFlashdata('errors')): ?>
+    <div class="civic-alert civic-alert-err">
+        <i class="fas fa-exclamation-triangle mt-1"></i>
+        <div>
+            <div style="font-weight:700; margin-bottom:4px;">Periksa kembali isian biodata:</div>
+            <ul class="mb-0 pl-3">
+                <?php foreach (session()->getFlashdata('errors') as $err): ?>
+                    <li><?= esc($err) ?></li>
+                <?php endforeach; ?>
+            </ul>
+        </div>
+    </div>
+<?php endif; ?>
+
+<div class="row">
+    <!-- FORM BIODATA -->
+    <div class="col-lg-8 mb-4 mb-lg-0">
+        <div class="civic-sheet">
+            <div class="civic-sheet-head">
+                <h2 class="civic-sheet-title">
+                    <i class="fas fa-user-edit" style="color:var(--indigo);"></i>
+                    <span>Formulir Biodata Calon Peserta Didik</span>
+                </h2>
+                <span class="civic-badge <?= $percent === 100 ? 'civic-badge-ok' : 'civic-badge-warn' ?>">
+                    Kelengkapan <?= $percent ?>%
+                </span>
             </div>
-            <h3 class="hero-title">Profil Peserta Didik</h3>
-            <p class="hero-sub">Lengkapi biodata & unggah foto wajah untuk proses verifikasi.</p>
-          </div>
-        </div>
 
-        <div class="account-box">
-          Akun: <b><?= esc(session()->get('nama_user')) ?></b><br>
-          <?= esc($email) ?><br>
-          <span class="hero-chip" style="margin-top:6px;">✅ Kelengkapan: <?= $percent ?>%</span>
+            <div class="civic-sheet-body">
+                <form action="<?= base_url('profile/update') ?>" method="post" enctype="multipart/form-data">
+                    <?= csrf_field() ?>
+
+                    <!-- PASFOTO -->
+                    <div class="mb-4">
+                        <label class="civic-label">Pasfoto Resmi Peserta</label>
+                        <div class="upload-well">
+                            <?php if ($fotoUrl): ?>
+                                <img src="<?= esc($fotoUrl) ?>" id="avatarPreview" class="id-photo-box" alt="Pasfoto Peserta">
+                            <?php else: ?>
+                                <div class="id-photo-box" id="avatarPlaceholder">3 x 4</div>
+                                <img src="" id="avatarPreview" class="id-photo-box d-none" alt="Pasfoto Peserta">
+                            <?php endif; ?>
+
+                            <div class="flex-grow-1">
+                                <label for="fotoInput" class="btn-civic btn-civic-outline btn-civic-sm mb-2" style="cursor:pointer;">
+                                    <i class="fas fa-camera"></i>
+                                    <span>Pilih File Pasfoto</span>
+                                </label>
+                                <input id="fotoInput" type="file" name="foto" accept="image/png,image/jpeg,image/jpg" style="display:none;">
+                                <div id="fileName" style="font-size:0.84rem; font-weight:600; color:var(--ink-2);">
+                                    <?= $foto ? 'Foto tersimpan di sistem' : 'Belum ada file dipilih' ?>
+                                </div>
+                                <div class="civic-hint">Gunakan pasfoto wajah menghadap depan, latar belakang polos, format JPG/PNG maks. 2 MB.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- IDENTITAS PRIBADI -->
+                    <div class="font-mono mb-2" style="font-size:0.72rem; font-weight:700; text-transform:uppercase; color:var(--terracotta); letter-spacing:0.06em;">
+                        A. Identitas Pribadi
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6 mb-3">
+                            <label class="civic-label" for="pNama">Nama Lengkap <span class="req">*</span></label>
+                            <input id="pNama" type="text" name="nama_lengkap" class="civic-input"
+                                   value="<?= esc(old('nama_lengkap', $profile['nama_lengkap'] ?? '')) ?>" required>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="civic-label" for="pJk">Jenis Kelamin</label>
+                            <?php $jk = old('jenis_kelamin', $profile['jenis_kelamin'] ?? ''); ?>
+                            <select id="pJk" name="jenis_kelamin" class="civic-select">
+                                <option value="">— Pilih —</option>
+                                <option value="L" <?= $jk === 'L' ? 'selected' : '' ?>>Laki-laki</option>
+                                <option value="P" <?= $jk === 'P' ? 'selected' : '' ?>>Perempuan</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="civic-label" for="pTmp">Tempat Lahir</label>
+                            <input id="pTmp" type="text" name="tempat_lahir" class="civic-input"
+                                   placeholder="Contoh: Brebes"
+                                   value="<?= esc(old('tempat_lahir', $profile['tempat_lahir'] ?? '')) ?>">
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="civic-label" for="pTgl">Tanggal Lahir</label>
+                            <input id="pTgl" type="date" name="tanggal_lahir" class="civic-input"
+                                   value="<?= esc(old('tanggal_lahir', $profile['tanggal_lahir'] ?? '')) ?>">
+                        </div>
+
+                        <div class="col-md-6 mb-3 mb-md-0">
+                            <label class="civic-label" for="pAgama">Agama</label>
+                            <?php $ag = old('agama', $profile['agama'] ?? ''); ?>
+                            <select id="pAgama" name="agama" class="civic-select">
+                                <option value="">— Pilih —</option>
+                                <?php foreach (['Islam', 'Kristen', 'Katolik', 'Hindu', 'Buddha', 'Konghucu'] as $a): ?>
+                                    <option value="<?= $a ?>" <?= $ag === $a ? 'selected' : '' ?>><?= $a ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="civic-label" for="pHp">Nomor Telepon / WhatsApp Aktif</label>
+                            <input id="pHp" type="text" name="no_hp" class="civic-input font-mono"
+                                   placeholder="08xxxxxxxxxx"
+                                   value="<?= esc(old('no_hp', $profile['no_hp'] ?? '')) ?>">
+                        </div>
+                    </div>
+
+                    <!-- ASAL SEKOLAH & ALAMAT -->
+                    <div class="font-mono mt-4 mb-2" style="font-size:0.72rem; font-weight:700; text-transform:uppercase; color:var(--terracotta); letter-spacing:0.06em;">
+                        B. Riwayat Sekolah &amp; Domisili
+                    </div>
+                    <div class="mb-3">
+                        <label class="civic-label" for="pSekolah">Sekolah Asal (SMP / MTs)</label>
+                        <input id="pSekolah" type="text" name="asal_sekolah" class="civic-input"
+                               placeholder="Contoh: SMP Negeri 1 Brebes"
+                               value="<?= esc(old('asal_sekolah', $profile['asal_sekolah'] ?? '')) ?>">
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="civic-label" for="pAlamat">Alamat Domisili Lengkap (Sesuai KK)</label>
+                        <textarea id="pAlamat" name="alamat" class="civic-textarea" rows="3"
+                                  placeholder="Jalan, RT/RW, Desa/Kelurahan, Kecamatan..."><?= esc(old('alamat', $profile['alamat'] ?? '')) ?></textarea>
+                    </div>
+
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-3" style="border-top:1px solid var(--line-subtle);">
+                        <button type="submit" class="btn-civic btn-civic-primary">
+                            <i class="fas fa-save"></i>
+                            <span>Simpan Biodata</span>
+                        </button>
+                        <a href="<?= base_url('pendaftaran') ?>" class="btn-civic btn-civic-terra">
+                            <span>Lanjut ke Formulir Pendaftaran</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </form>
+            </div>
         </div>
-      </div>
     </div>
 
-    <?php if (session()->getFlashdata('success')): ?>
-      <div class="alert alert-success alert-dismissible fade show">
-        <i class="fas fa-check-circle"></i> <?= session()->getFlashdata('success') ?>
-        <button type="button" class="close" data-dismiss="alert">&times;</button>
-      </div>
-    <?php endif; ?>
-
-    <?php if (session()->getFlashdata('errors')): ?>
-      <div class="alert alert-danger">
-        <b>Periksa kembali:</b>
-        <ul class="mb-0">
-          <?php foreach (session()->getFlashdata('errors') as $err): ?>
-            <li><?= esc($err) ?></li>
-          <?php endforeach; ?>
-        </ul>
-      </div>
-    <?php endif; ?>
-
-    <div class="row g-3">
-      <!-- LEFT: FORM -->
-      <div class="col-12 col-lg-8">
-        <div class="cardx shadow-soft">
-          <div class="cardx-head">
-            <h6 class="cardx-title"><span class="ico">🧾</span> Formulir Data Peserta</h6>
-            <span class="badge badge-warning">Wajib: Nama + Foto</span>
-          </div>
-
-          <div class="cardx-body">
-            <form action="<?= base_url('profile/update') ?>" method="post" enctype="multipart/form-data">
-              <?= csrf_field() ?>
-
-              <!-- FOTO -->
-              <div class="section">
-                <div class="section-h">
-                  <div>Foto Wajah Peserta</div>
-                  <small>JPG/PNG • Maks 2MB</small>
-                </div>
-
-                <div class="filebox">
-                  <?php if ($fotoUrl): ?>
-                    <img src="<?= $fotoUrl ?>" class="photo" alt="Foto Siswa">
-                  <?php else: ?>
-                    <div class="photo-empty">FOTO</div>
-                  <?php endif; ?>
-
-                  <div class="flex-grow-1">
-                    <label class="filebtn" for="fotoInput">
-                      <i class="fas fa-camera"></i> Pilih Foto
-                    </label>
-                    <div class="filename" id="fileName">Belum memilih file</div>
-                    <div class="text-muted small mt-1">Foto wajah jelas, latar rapi, tanpa filter berlebihan.</div>
-                    <input id="fotoInput" type="file" name="foto" accept="image/png,image/jpeg,image/jpg">
-                  </div>
-                </div>
-              </div>
-
-              <!-- DATA PRIBADI -->
-              <div class="section mt-3">
-                <div class="section-h">
-                  <div>Data Pribadi</div>
-                  <small>Isi sesuai identitas</small>
-                </div>
-
-                <div class="row">
-                  <div class="col-md-6 mb-3">
-                    <label class="form-label">Nama Lengkap *</label>
-                    <input type="text" name="nama_lengkap" class="form-control"
-                      value="<?= old('nama_lengkap', $profile['nama_lengkap'] ?? '') ?>" required>
-                  </div>
-
-                  <div class="col-md-6 mb-3">
-                    <label class="form-label">Jenis Kelamin</label>
-                    <?php $jk = old('jenis_kelamin', $profile['jenis_kelamin'] ?? ''); ?>
-                    <select name="jenis_kelamin" class="form-select">
-                      <option value="">- pilih -</option>
-                      <option value="L" <?= $jk==='L'?'selected':'' ?>>Laki-laki</option>
-                      <option value="P" <?= $jk==='P'?'selected':'' ?>>Perempuan</option>
-                    </select>
-                  </div>
-
-                  <div class="col-md-6 mb-3">
-                    <label class="form-label">Tempat Lahir</label>
-                    <input type="text" name="tempat_lahir" class="form-control"
-                      value="<?= old('tempat_lahir', $profile['tempat_lahir'] ?? '') ?>">
-                  </div>
-
-                  <div class="col-md-6 mb-3">
-                    <label class="form-label">Tanggal Lahir</label>
-                    <input type="date" name="tanggal_lahir" class="form-control"
-                      value="<?= old('tanggal_lahir', $profile['tanggal_lahir'] ?? '') ?>">
-                  </div>
-
-                  <div class="col-md-6 mb-3">
-                    <label class="form-label">Agama</label>
-                    <?php $ag = old('agama', $profile['agama'] ?? ''); ?>
-                    <select name="agama" class="form-select">
-                      <option value="">- pilih -</option>
-                      <?php foreach (['Islam','Kristen','Katolik','Hindu','Buddha','Konghucu'] as $a): ?>
-                        <option value="<?= $a ?>" <?= $ag===$a?'selected':'' ?>><?= $a ?></option>
-                      <?php endforeach; ?>
-                    </select>
-                  </div>
-
-                  <div class="col-md-6 mb-3">
-                    <label class="form-label">No HP</label>
-                    <input type="text" name="no_hp" class="form-control"
-                      value="<?= old('no_hp', $profile['no_hp'] ?? '') ?>" placeholder="08xxxxxxxxxx">
-                  </div>
-                </div>
-              </div>
-
-              <!-- RIWAYAT SEKOLAH -->
-              <div class="section mt-3">
-                <div class="section-h">
-                  <div>Riwayat Sekolah</div>
-                  <small>Terakhir</small>
-                </div>
-
-                <div class="row">
-                  <div class="col-12 mb-0">
-                    <label class="form-label">Asal Sekolah</label>
-                    <input type="text" name="asal_sekolah" class="form-control"
-                      value="<?= old('asal_sekolah', $profile['asal_sekolah'] ?? '') ?>"
-                      placeholder="Contoh: SMPN 1 Brebes">
-                  </div>
-                </div>
-              </div>
-
-              <!-- ALAMAT -->
-              <div class="section mt-3">
-                <div class="section-h">
-                  <div>Alamat Domisili</div>
-                  <small>Lengkap</small>
-                </div>
-
-                <div class="row">
-                  <div class="col-12">
-                    <label class="form-label">Alamat</label>
-                    <textarea name="alamat" class="form-control" rows="4"
-                      placeholder="Tulis alamat lengkap..."><?= old('alamat', $profile['alamat'] ?? '') ?></textarea>
-                  </div>
-                </div>
-              </div>
-
-              <div class="d-flex flex-wrap gap-2 mt-3">
-                <button class="btn-brand" type="submit">💾 Simpan Data</button>
-                <a class="btn-soft" href="<?= base_url('pengumuman') ?>">📢 Lihat Pengumuman</a>
-              </div>
-
-              <div class="note mt-3">
-                <strong>Info:</strong> Data & foto digunakan untuk verifikasi. Pastikan sesuai identitas peserta.
-              </div>
-
-            </form>
-          </div>
-        </div>
-      </div>
-
-      <!-- RIGHT: IDENTITY -->
-      <div class="col-12 col-lg-4">
-        <div class="cardx shadow-soft">
-          <div class="cardx-head">
-            <h6 class="cardx-title"><span class="ico">🪪</span> Kartu Identitas Peserta</h6>
-          </div>
-
-          <div class="id-wrap">
-            <div class="id-card">
-              <div class="id-top">
-                <?php if (!empty($fotoUrl)): ?>
-                  <img src="<?= $fotoUrl ?>" class="photo" alt="Foto Siswa">
-                <?php else: ?>
-                  <div class="photo-empty">FOTO</div>
-                <?php endif; ?>
-
+    <!-- KARTU IDENTITAS PESERTA -->
+    <div class="col-lg-4">
+        <div class="id-card-official mb-3">
+            <div class="id-card-banner">
                 <div>
-                  <div class="id-name"><?= esc($nm) ?></div>
-                  <div class="id-meta"><?= esc($email) ?></div>
-                  <div class="id-meta">ID Peserta: <b><?= esc(session()->get('id_user')) ?></b></div>
+                    <div class="font-mono" style="font-size:0.68rem; letter-spacing:0.08em; opacity:0.8;">KARTU PESERTA PPDB</div>
+                    <div style="font-weight:800; font-size:0.95rem;">KABUPATEN BREBES</div>
                 </div>
-              </div>
-
-              <div class="kv"><div>Asal Sekolah</div><span><?= esc($profile['asal_sekolah'] ?? '-') ?></span></div>
-              <div class="kv"><div>TTL</div><span><?= esc(($profile['tempat_lahir'] ?? '-') . ', ' . ($profile['tanggal_lahir'] ?? '-')) ?></span></div>
-              <div class="kv"><div>Agama</div><span><?= esc($profile['agama'] ?? '-') ?></span></div>
-              <div class="kv"><div>No HP</div><span><?= esc($profile['no_hp'] ?? '-') ?></span></div>
-
-              <div class="mt-3">
-                <div class="d-flex justify-content-between align-items-center mb-1" style="font-weight:900;color:var(--text);">
-                  <div>Progress Kelengkapan</div>
-                  <div style="color:var(--muted);font-weight:800;"><?= $percent ?>%</div>
-                </div>
-                <div class="progressx">
-                  <div style="width: <?= $percent ?>%;"></div>
-                </div>
-
-                <div class="text-muted small mt-2">
-                  Lengkapi data agar proses pendaftaran & verifikasi lebih cepat.
-                </div>
-              </div>
+                <span class="font-mono" style="font-size:0.72rem; background:rgba(255,255,255,0.14); padding:3px 8px; border-radius:4px;">
+                    ID #<?= str_pad((string) session()->get('id_user'), 4, '0', STR_PAD_LEFT) ?>
+                </span>
             </div>
-          </div>
 
+            <div style="padding: 18px;">
+                <div class="d-flex gap-3 align-items-start pb-3 mb-3" style="border-bottom:1px solid var(--line-subtle);">
+                    <?php if ($fotoUrl): ?>
+                        <img src="<?= esc($fotoUrl) ?>" class="id-photo-box" alt="Foto">
+                    <?php else: ?>
+                        <div class="id-photo-box">PASFOTO</div>
+                    <?php endif; ?>
+
+                    <div style="min-width:0;">
+                        <div style="font-weight:800; font-size:1rem; color:var(--ink); line-height:1.25; margin-bottom:4px;">
+                            <?= esc($nm) ?>
+                        </div>
+                        <div class="text-muted-civic" style="font-size:0.78rem; word-break:break-all; margin-bottom:8px;">
+                            <?= esc($email) ?>
+                        </div>
+                        <span class="civic-badge civic-badge-indigo">Calon Peserta</span>
+                    </div>
+                </div>
+
+                <div class="kv-row">
+                    <span class="text-muted-civic">Sekolah Asal</span>
+                    <strong class="text-right"><?= esc($profile['asal_sekolah'] ?: '-') ?></strong>
+                </div>
+                <div class="kv-row">
+                    <span class="text-muted-civic">Tempat, Tgl Lahir</span>
+                    <strong class="text-right">
+                        <?= esc(($profile['tempat_lahir'] ?: '-') . ', ' . (!empty($profile['tanggal_lahir']) ? date('d/m/Y', strtotime($profile['tanggal_lahir'])) : '-')) ?>
+                    </strong>
+                </div>
+                <div class="kv-row">
+                    <span class="text-muted-civic">Agama</span>
+                    <strong><?= esc($profile['agama'] ?: '-') ?></strong>
+                </div>
+                <div class="kv-row">
+                    <span class="text-muted-civic">Kontak</span>
+                    <strong class="font-mono"><?= esc($profile['no_hp'] ?: '-') ?></strong>
+                </div>
+
+                <div class="mt-3 pt-3" style="border-top:1px solid var(--line-subtle);">
+                    <div class="d-flex justify-content-between mb-1" style="font-size:0.78rem; font-weight:700;">
+                        <span>Kesiapan Profil</span>
+                        <span class="font-mono"><?= $percent ?>%</span>
+                    </div>
+                    <div class="meter-track">
+                        <div class="meter-fill" style="width: <?= $percent ?>%;"></div>
+                    </div>
+                </div>
+            </div>
         </div>
 
-        <!-- quick actions -->
-        <div class="mt-3">
-          <div class="cardx" style="border-radius:18px;">
-            <div class="cardx-body">
-              <div style="font-weight:950;color:var(--text);">Tips Verifikasi</div>
-              <div class="text-muted small mt-1">
-                Gunakan foto wajah terbaru, tanpa topi/kacamata gelap, dan pencahayaan cukup.
-              </div>
+        <div class="civic-sheet">
+            <div class="civic-sheet-body">
+                <div class="font-mono mb-1" style="font-size:0.72rem; font-weight:700; color:var(--indigo); text-transform:uppercase;">
+                    Catatan Verifikator
+                </div>
+                <p class="text-muted-civic mb-0" style="font-size:0.84rem; line-height:1.6;">
+                    Data yang Anda simpan pada halaman ini akan otomatis membantu pengisian awal pada menu <strong>Formulir Pendaftaran</strong>.
+                </p>
             </div>
-          </div>
         </div>
-
-      </div>
     </div>
-
-  </div>
 </div>
 
+<?= $this->endSection() ?>
+
+<?= $this->section('script') ?>
 <script>
-  (function(){
-    const input = document.getElementById('fotoInput');
-    const label = document.getElementById('fileName');
-    if (!input || !label) return;
+(function(){
+    var input = document.getElementById('fotoInput');
+    var label = document.getElementById('fileName');
+    var prev  = document.getElementById('avatarPreview');
+    var ph    = document.getElementById('avatarPlaceholder');
 
-    input.addEventListener('change', function(){
-      label.textContent = (this.files && this.files.length) ? this.files[0].name : 'Belum memilih file';
-    });
-  })();
+    if (input) {
+        input.addEventListener('change', function(){
+            var f = this.files && this.files[0];
+            if (!f) return;
+            if (label) label.textContent = f.name;
+            if (prev) {
+                prev.src = URL.createObjectURL(f);
+                prev.classList.remove('d-none');
+            }
+            if (ph) ph.classList.add('d-none');
+        });
+    }
+})();
 </script>
-
 <?= $this->endSection() ?>

@@ -7,7 +7,7 @@ use CodeIgniter\Model;
 class ModelAuth extends Model
 {
     protected $table      = 'tbl_user';
-    protected $primaryKey = 'id'; // atau id_user
+    protected $primaryKey = 'id_user';
 
 
     protected $allowedFields = [

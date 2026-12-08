@@ -1,282 +1,187 @@
+<?php
+$seg1     = service('uri')->getSegment(1);
+$isLogged = (bool) session()->get('login');
+$level    = session()->get('level');
+$namaUser = session()->get('nama_user') ?? 'Pengguna';
+$dashUrl  = ($level === 'admin') ? base_url('admin') : base_url('profile');
+?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="utf-8">
-    <title><?= $title ?? 'PPDB Online Provinsi' ?></title>
+    <title><?= esc($title ?? 'PPDB Online SMA Kabupaten Brebes') ?></title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <!-- FONT & ICON -->
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:400,600,700&display=fallback">
-    <link rel="stylesheet" href="<?= base_url('assets/AdminLTE/plugins/fontawesome-free/css/all.min.css') ?>">
+    <!-- Bootstrap 4.6 Grid & Utilities (Local) -->
     <link rel="stylesheet" href="<?= base_url('assets/AdminLTE/dist/css/adminlte.min.css') ?>">
-
-    <style>
-        body {
-            background:#f4f6f9;
-            font-family:'Source Sans Pro', sans-serif;
-        }
-
-        /* ================= TOPBAR ================= */
-        .topbar-prov {
-            background:#081f4d;
-            color:#fff;
-            font-size:13px;
-            padding:6px 10px;
-            text-align:center;
-            letter-spacing:.4px;
-        }
-
-        /* ================= HEADER HERO ================= */
-        .header-hero {
-            position:relative;
-            background:linear-gradient(135deg,#0a2a66,#123c8c);
-            color:#fff;
-            padding:34px 0;
-            overflow:hidden;
-        }
-
-        .header-hero::after {
-            content:"";
-            position:absolute;
-            inset:0;
-            background:linear-gradient(120deg, rgba(249,198,66,.18), transparent 60%);
-            pointer-events:none;
-        }
-
-        .header-brand {
-            display:flex;
-            align-items:center;
-            gap:18px;
-            position:relative;
-            z-index:2;
-        }
-
-        .logo-circle {
-            width:66px;
-            height:66px;
-            border-radius:50%;
-            background:linear-gradient(135deg,#f9c642,#ffe08a);
-            display:flex;
-            align-items:center;
-            justify-content:center;
-            box-shadow:0 10px 25px rgba(0,0,0,.25);
-        }
-
-        .logo-circle i {
-            font-size:34px;
-            color:#0a2a66;
-        }
-
-        .brand-text h4 {
-            margin:0;
-            font-weight:800;
-            letter-spacing:.6px;
-        }
-
-        .brand-text small {
-            display:block;
-            opacity:.9;
-            font-weight:600;
-        }
-
-        /* ================= NAVBAR ================= */
-        .nav-prov {
-            background:#0a2a66;
-            border-top:4px solid #f9c642;
-        }
-
-        .nav-prov .nav-link {
-            color:#fff !important;
-            font-weight:600;
-            padding:14px 20px;
-            transition:.3s;
-        }
-
-        .nav-prov .nav-link:hover {
-            background:rgba(255,255,255,.12);
-            color:#f9c642 !important;
-        }
-
-        .btn-akun {
-            background:#f9c642;
-            color:#000 !important;
-            font-weight:800;
-            border-radius:30px;
-            padding:8px 24px;
-            box-shadow:0 6px 16px rgba(0,0,0,.25);
-        }
-
-        .btn-akun:hover {
-            background:#ffd76b;
-        }
-
-        /* ================= ANNOUNCEMENT ================= */
-        .announcement {
-            background:#f9c642;
-            font-weight:700;
-            font-size:14px;
-            padding:8px 0;
-            overflow:hidden;
-            color:#000;
-        }
-
-        .announcement span {
-            display:inline-block;
-            white-space:nowrap;
-            padding-left:100%;
-            animation:marquee 18s linear infinite;
-        }
-
-        @keyframes marquee {
-            from { transform:translateX(0); }
-            to { transform:translateX(-100%); }
-        }
-
-        /* ================= FOOTER ================= */
-        .footer-prov {
-            background:#081f4d;
-            color:#fff;
-            margin-top:70px;
-            padding:45px 0 20px;
-        }
-
-        .footer-prov h6 {
-            color:#f9c642;
-            font-weight:700;
-        }
-
-        .footer-prov a {
-            color:#fff;
-            text-decoration:none;
-        }
-
-        .footer-prov a:hover {
-            color:#f9c642;
-        }
-
-        .footer-bottom {
-            border-top:1px solid rgba(255,255,255,.25);
-            margin-top:25px;
-            padding-top:12px;
-            font-size:13px;
-            text-align:center;
-        }
-    </style>
+    <!-- Font Awesome 5 (Local) + Font Awesome 6.5 (CDN for full icon coverage) -->
+    <link rel="stylesheet" href="<?= base_url('assets/AdminLTE/plugins/fontawesome-free/css/all.min.css') ?>">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- PPDB Brebes Civic Editorial Design System -->
+    <link rel="stylesheet" href="<?= base_url('assets/css/ppdb-civic.css') ?>">
 </head>
+<body>
 
-<body class="layout-top-nav">
-<div class="wrapper">
-
-    <!-- TOPBAR -->
-    <div class="topbar-prov">
-        SISTEM RESMI DINAS PENDIDIKAN PROVINSI BREBES • PPDB ONLINE SMA TAHUN AJARAN 2025/2026
-    </div>
-
-    <!-- HEADER -->
-    <div class="header-hero">
-        <div class="container">
-            <div class="header-brand">
-                <div class="logo-circle">
-                    <i class="fas fa-landmark"></i>
+    <!-- OFFICIAL CIVIC BAR -->
+    <div class="civic-govbar">
+        <div class="civic-container">
+            <div class="civic-govbar-inner">
+                <div class="civic-govbar-tag">
+                    <span class="civic-status-dot"></span>
+                    <span>Portal Resmi Penerimaan Peserta Didik Baru • Kabupaten Brebes</span>
                 </div>
-                <div class="brand-text">
-                    <h4>PPDB ONLINE SMA</h4>
-                    <small>Dinas Pendidikan Provinsi</small>
+                <div class="font-mono" style="font-size:0.72rem; opacity:0.85;">
+                    TAHUN AJARAN 2025/2026 • JENJANG SMA / MA
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- NAVBAR -->
-    <nav class="navbar navbar-expand-md nav-prov">
-        <div class="container">
-            <button class="navbar-toggler bg-light" data-toggle="collapse" data-target="#navProv">
-                <span class="navbar-toggler-icon"></span>
-            </button>
+    <!-- MAIN NAVBAR -->
+    <header class="civic-navbar">
+        <div class="civic-container">
+            <div class="civic-navbar-inner">
+                <a href="<?= base_url() ?>" class="civic-brand">
+                    <div class="civic-emblem">
+                        <i class="fas fa-landmark"></i>
+                    </div>
+                    <div>
+                        <span class="civic-brand-title">PPDB SMA BREBES</span>
+                        <span class="civic-brand-sub">Dinas Pendidikan Wilayah Kabupaten Brebes</span>
+                    </div>
+                </a>
 
-            <div class="collapse navbar-collapse" id="navProv">
-                <ul class="navbar-nav ml-auto align-items-center">
-                    <li class="nav-item">
-                        <a href="<?= base_url() ?>" class="nav-link">
-                            <i class="fas fa-home mr-1"></i> Home
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="<?= base_url('pengumuman') ?>" class="nav-link">
-                            <i class="fas fa-bullhorn mr-1"></i> Pengumuman
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="<?= base_url('contact') ?>" class="nav-link">
-                            <i class="fas fa-envelope mr-1"></i> Kontak
-                        </a>
-                    </li>
-                    <li class="nav-item ml-3">
-                        <a href="<?= base_url('feedback') ?>" class="nav-link" title="Feedback">
-                            <i class="fas fa-comment-dots"></i> Feedback
-                        </a>
-                    </li>
+                <button type="button" class="civic-mobile-toggle" id="civicNavBtn" aria-label="Buka navigasi">
+                    <i class="fas fa-bars"></i>
+                </button>
 
-                        <a href="<?= base_url('auth/login') ?>" class="btn btn-akun">
-                            <i class="fas fa-user"></i> Akun
-                        </a>
-                    </li>
-                </ul>
+                <div class="civic-nav-collapse" id="civicNavMenu">
+                    <ul class="civic-nav-links">
+                        <li>
+                            <a href="<?= base_url() ?>" class="civic-nav-link <?= ($seg1 === '') ? 'active' : '' ?>">
+                                Beranda
+                            </a>
+                        </li>
+                        <li>
+                            <a href="<?= base_url('pengumuman') ?>" class="civic-nav-link <?= ($seg1 === 'pengumuman') ? 'active' : '' ?>">
+                                Pengumuman
+                            </a>
+                        </li>
+                        <li>
+                            <a href="<?= base_url('contact') ?>" class="civic-nav-link <?= ($seg1 === 'contact') ? 'active' : '' ?>">
+                                Pusat Bantuan
+                            </a>
+                        </li>
+                        <li>
+                            <a href="<?= base_url('feedback') ?>" class="civic-nav-link <?= ($seg1 === 'feedback') ? 'active' : '' ?>">
+                                Evaluasi Layanan
+                            </a>
+                        </li>
+                    </ul>
+
+                    <div class="civic-nav-actions">
+                        <?php if ($isLogged): ?>
+                            <a href="<?= $dashUrl ?>" class="btn-civic btn-civic-primary btn-civic-sm">
+                                <i class="fas fa-columns"></i>
+                                <span><?= ($level === 'admin') ? 'Panel Admin' : 'Ruang Peserta' ?></span>
+                            </a>
+                            <a href="<?= base_url('auth/logout') ?>" class="btn-civic btn-civic-outline btn-civic-sm">
+                                <i class="fas fa-sign-out-alt"></i>
+                                <span>Keluar</span>
+                            </a>
+                        <?php else: ?>
+                            <a href="<?= base_url('auth/login') ?>" class="btn-civic btn-civic-outline btn-civic-sm">
+                                Masuk
+                            </a>
+                            <a href="<?= base_url('auth/daftar') ?>" class="btn-civic btn-civic-primary btn-civic-sm">
+                                Daftar Akun
+                            </a>
+                        <?php endif; ?>
+                    </div>
+                </div>
             </div>
         </div>
-    </nav>
+    </header>
 
-    <!-- ANNOUNCEMENT -->
-    <div class="announcement">
-        <span>
-            ⚠️ PPDB ONLINE SMA TAHUN AJARAN 2025/2026 GRATIS • RESMI DINAS PENDIDIKAN PROVINSI • WASPADA PENIPUAN •
-        </span>
-    </div>
-
-    <!-- CONTENT -->
-    <div class="content-wrapper pt-4">
-        <div class="content">
-            <div class="container">
-                <?= $this->renderSection('content') ?>
+    <!-- STATIC EDITORIAL NOTICE STRIP (Replaces dated marquee) -->
+    <div class="civic-notice-strip">
+        <div class="civic-container">
+            <div class="civic-notice-inner">
+                <div>
+                    <span class="civic-notice-badge">Maklumat</span>
+                    <span>Seluruh layanan PPDB SMA Negeri Kabupaten Brebes <strong>tidak dipungut biaya (gratis)</strong> dan dilaksanakan secara daring berdasarkan regulasi resmi.</span>
+                </div>
+                <a href="<?= base_url('pengumuman') ?>" class="font-mono" style="font-size:0.75rem; font-weight:700; color:#6E470B;">
+                    LIHAT JADWAL &amp; REGULASI &rarr;
+                </a>
             </div>
         </div>
     </div>
+
+    <!-- MAIN CONTENT -->
+    <main>
+        <?= $this->renderSection('content') ?>
+    </main>
 
     <!-- FOOTER -->
-    <footer class="footer-prov">
-        <div class="container">
+    <footer class="civic-footer">
+        <div class="civic-container">
             <div class="row">
-                <div class="col-md-4">
-                    <h6>Dinas Pendidikan Provinsi</h6>
-                    <p>Sistem resmi Penerimaan Peserta Didik Baru (PPDB) jenjang SMA.</p>
-                </div>
-                <div class="col-md-4">
-                    <h6>Kontak Resmi</h6>
-                    <p>
-                        Email: disdik@prov.go.id<br>
-                        Telp: (0283) xxxxx
+                <div class="col-lg-5 mb-4 mb-lg-0">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="civic-emblem" style="background:rgba(255,255,255,0.1); border-color:rgba(255,255,255,0.2);">
+                            <i class="fas fa-landmark"></i>
+                        </div>
+                        <div>
+                            <div style="font-weight:800; color:#FFFFFF; font-size:1rem;">PPDB SMA KABUPATEN BREBES</div>
+                            <div style="font-size:0.78rem; color:rgba(255,255,255,0.65);">Sistem Penerimaan Peserta Didik Baru Terpadu</div>
+                        </div>
+                    </div>
+                    <p style="max-width:420px; color:rgba(255,255,255,0.72); line-height:1.65; margin-bottom:0;">
+                        Platform seleksi penerimaan peserta didik baru jenjang SMA/MA wilayah Kabupaten Brebes yang mengedepankan keterbukaan data daya tampung, verifikasi dokumen berjenjang, dan akuntabilitas publik.
                     </p>
                 </div>
-                <div class="col-md-4">
-                    <h6>Tautan Terkait</h6>
-                    <ul class="list-unstyled">
-                        <li><a href="#">Kemendikbud RI</a></li>
-                        <li><a href="#">Dapodik</a></li>
-                        <li><a href="#">PPID Provinsi</a></li>
+
+                <div class="col-6 col-lg-3 mb-4 mb-lg-0">
+                    <h6>Navigasi Portal</h6>
+                    <ul class="list-unstyled mb-0" style="line-height:2;">
+                        <li><a href="<?= base_url() ?>">Beranda Utama</a></li>
+                        <li><a href="<?= base_url('pengumuman') ?>">Pengumuman Resmi</a></li>
+                        <li><a href="<?= base_url('contact') ?>">Pusat Bantuan &amp; Kontak</a></li>
+                        <li><a href="<?= base_url('feedback') ?>">Formulir Evaluasi Layanan</a></li>
                     </ul>
+                </div>
+
+                <div class="col-6 col-lg-4">
+                    <h6>Sekretariat Panitia</h6>
+                    <div style="line-height:1.85; color:rgba(255,255,255,0.75);">
+                        <div>Kabupaten Brebes, Provinsi Jawa Tengah</div>
+                        <div>Pos-el: <span class="font-mono">ppdb@brebes.go.id</span></div>
+                        <div>Jam Layanan: Senin – Jumat, 08.00 – 15.30 WIB</div>
+                    </div>
                 </div>
             </div>
 
-            <div class="footer-bottom">
-                © <?= date('Y') ?> Dinas Pendidikan Provinsi • All Rights Reserved
+            <div class="civic-footer-bottom">
+                <div>&copy; <?= date('Y') ?> Panitia PPDB SMA Wilayah Kabupaten Brebes. Hak cipta dilindungi.</div>
+                <div class="font-mono">TA 2025/2026 • SISTEM SELEKSI DARING</div>
             </div>
         </div>
     </footer>
 
-</div>
-
-<script src="<?= base_url('assets/AdminLTE/plugins/jquery/jquery.min.js') ?>"></script>
-<script src="<?= base_url('assets/AdminLTE/plugins/bootstrap/js/bootstrap.bundle.min.js') ?>"></script>
-<script src="<?= base_url('assets/AdminLTE/dist/js/adminlte.min.js') ?>"></script>
+    <script src="<?= base_url('assets/AdminLTE/plugins/jquery/jquery.min.js') ?>"></script>
+    <script src="<?= base_url('assets/AdminLTE/plugins/bootstrap/js/bootstrap.bundle.min.js') ?>"></script>
+    <script>
+        (function(){
+            var btn = document.getElementById('civicNavBtn');
+            var menu = document.getElementById('civicNavMenu');
+            if (btn && menu) {
+                btn.addEventListener('click', function(){
+                    menu.classList.toggle('open');
+                });
+            }
+        })();
+    </script>
+    <?= $this->renderSection('script') ?>
 </body>
 </html>

@@ -31,7 +31,7 @@ class Filters extends BaseFilters
     // ================= GLOBAL FILTER =================
     public array $globals = [
         'before' => [],
-        'after'  => ['toolbar'],
+        'after'  => [],
     ];
 
     // ================= METHOD FILTER =================

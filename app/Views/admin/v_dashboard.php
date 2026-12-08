@@ -1,451 +1,207 @@
 <?= $this->extend('template/template-backend-admin') ?>
 <?= $this->section('content') ?>
 
-<style>
-  :root{
-    /* Dark neon palette */
-    --bg: #070A12;
-    --panel: rgba(12, 18, 35, .78);
-    --panel2: rgba(12, 18, 35, .92);
-    --text: #EAF0FF;
-    --muted: rgba(234, 240, 255, .70);
-    --border: rgba(138, 180, 255, .16);
+<?php
+$statusBadge = function ($st) {
+    $s = strtolower(trim((string) $st));
+    if ($s === 'diterima') {
+        return ['civic-badge-ok', 'Diterima'];
+    }
+    if ($s === 'ditolak') {
+        return ['civic-badge-err', 'Ditolak'];
+    }
+    return ['civic-badge-warn', 'Menunggu'];
+};
+?>
 
-    --cyan: #22D3EE;
-    --violet: #A78BFA;
-    --lime: #A3FF12;
-    --pink: #FF4DDF;
-
-    --glow: 0 0 0.65rem rgba(34,211,238,.25), 0 0 1.2rem rgba(167,139,250,.18);
-    --glow2: 0 0 0.85rem rgba(255,77,223,.18), 0 0 1.4rem rgba(34,211,238,.14);
-  }
-
-  /* Page background (biar admin layout ikut dark) */
-  body{
-    background:
-      radial-gradient(1000px 500px at 10% -10%, rgba(34,211,238,.18), transparent 55%),
-      radial-gradient(900px 420px at 90% 10%, rgba(167,139,250,.18), transparent 55%),
-      radial-gradient(900px 500px at 50% 120%, rgba(255,77,223,.10), transparent 55%),
-      linear-gradient(180deg, #050713, #070A12);
-    color: var(--text);
-  }
-
-  .dash-wrap{ max-width: 1250px; margin: 0 auto; }
-
-  /* HERO */
-  .dash-hero{
-    border-radius: 18px;
-    border: 1px solid var(--border);
-    background:
-      radial-gradient(900px 360px at 12% 0%, rgba(34,211,238,.18), transparent 60%),
-      radial-gradient(760px 320px at 88% 30%, rgba(167,139,250,.16), transparent 58%),
-      radial-gradient(720px 260px at 50% 120%, rgba(255,77,223,.12), transparent 60%),
-      linear-gradient(180deg, rgba(12,18,35,.90), rgba(12,18,35,.70));
-    padding: 18px;
-    position: relative;
-    overflow: hidden;
-    box-shadow: 0 22px 70px rgba(0,0,0,.55);
-  }
-
-  .hero-title{
-    font-weight: 950;
-    margin:0;
-    letter-spacing:.2px;
-    text-shadow: 0 0 18px rgba(34,211,238,.14);
-  }
-  .hero-sub{ color: var(--muted); margin: 6px 0 0; }
-
-  .hero-chip{
-    display:inline-flex; align-items:center; gap:.45rem;
-    border-radius:999px; padding:.35rem .75rem;
-    border:1px solid rgba(34,211,238,.22);
-    background: linear-gradient(90deg, rgba(34,211,238,.12), rgba(167,139,250,.10));
-    color: rgba(234,240,255,.92);
-    font-size:.82rem;
-    margin-right: 6px;
-    box-shadow: var(--glow);
-    backdrop-filter: blur(10px);
-  }
-
-  /* Alert neon */
-  .alert-gov{
-    border-radius: 16px;
-    border: 1px solid rgba(34,211,238,.25);
-    background: linear-gradient(90deg, rgba(34,211,238,.12), rgba(167,139,250,.10));
-    color: rgba(234,240,255,.90);
-    font-weight: 850;
-    box-shadow: var(--glow2);
-  }
-
-  /* Cards */
-  .cardx, .stat{
-    border-radius: 18px;
-    border: 1px solid var(--border);
-    background: linear-gradient(180deg, var(--panel2), var(--panel));
-    box-shadow: 0 20px 65px rgba(0,0,0,.55);
-    overflow: hidden;
-    backdrop-filter: blur(12px);
-  }
-
-  /* lift hover */
-  .cardx:hover, .stat:hover{
-    transform: translateY(-2px);
-    transition: .18s ease;
-    box-shadow: 0 26px 85px rgba(0,0,0,.60), var(--glow);
-    border-color: rgba(34,211,238,.28);
-  }
-
-  .cardx-head{
-    padding: 14px 16px;
-    background:
-      linear-gradient(90deg, rgba(34,211,238,.12), rgba(167,139,250,.10));
-    border-bottom: 1px solid rgba(138,180,255,.14);
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap: 10px;
-  }
-
-  .cardx-title{
-    margin:0;
-    font-weight: 950;
-    color: var(--text);
-    display:flex;
-    align-items:center;
-    gap:.6rem;
-  }
-
-  .cardx-body{ padding: 14px 16px; }
-
-  /* Icon badge */
-  .ico, .stat-ico{
-    width: 40px; height: 40px;
-    border-radius: 14px;
-    display:grid; place-items:center;
-    background: linear-gradient(135deg, rgba(34,211,238,.18), rgba(167,139,250,.14));
-    border: 1px solid rgba(34,211,238,.22);
-    color: rgba(234,240,255,.95);
-    box-shadow: var(--glow);
-  }
-  .stat-ico{ width: 46px; height: 46px; font-size: 18px; }
-
-  /* Stats content */
-  .stat{
-    padding: 14px;
-    display:flex;
-    gap: 12px;
-    align-items:center;
-    height: 100%;
-    transition: .18s ease;
-  }
-  .stat b{
-    font-size: 22px;
-    color: var(--text);
-    text-shadow: 0 0 16px rgba(34,211,238,.10);
-  }
-  .stat .lbl{
-    color: rgba(234,240,255,.78);
-    font-weight: 850;
-    font-size: 13px;
-  }
-  .stat .hint{ color: var(--muted); font-size: 12px; margin-top: 2px; }
-
-  /* List */
-  .list-item{
-    padding: 12px 0;
-    border-bottom: 1px dashed rgba(138,180,255,.16);
-  }
-  .list-item:last-child{ border-bottom: none; }
-
-  .list-title{
-    font-weight: 900;
-    color: var(--text);
-  }
-  .list-meta{
-    color: var(--muted);
-    font-size: 12px;
-    margin-top: 3px;
-  }
-
-  /* Buttons (neon) */
-  .btn{
-    border-radius: 14px !important;
-    font-weight: 850;
-    letter-spacing:.2px;
-  }
-
-  .btn-primary{
-    border: 1px solid rgba(34,211,238,.30) !important;
-    background: linear-gradient(90deg, rgba(34,211,238,.95), rgba(167,139,250,.95)) !important;
-    color: #081022 !important;
-    box-shadow: var(--glow);
-  }
-  .btn-primary:hover{
-    filter: brightness(1.05);
-    box-shadow: 0 0 0.9rem rgba(34,211,238,.35), 0 0 1.6rem rgba(167,139,250,.22);
-    transform: translateY(-1px);
-    transition: .18s ease;
-  }
-
-  .btn-outline-primary{
-    border: 1px solid rgba(34,211,238,.35) !important;
-    color: rgba(234,240,255,.92) !important;
-    background: rgba(12,18,35,.55) !important;
-  }
-  .btn-outline-primary:hover{
-    background: rgba(34,211,238,.14) !important;
-    box-shadow: var(--glow);
-    transform: translateY(-1px);
-    transition: .18s ease;
-  }
-
-  .btn-outline-dark{
-    border: 1px solid rgba(234,240,255,.20) !important;
-    color: rgba(234,240,255,.90) !important;
-    background: rgba(12,18,35,.55) !important;
-  }
-  .btn-outline-dark:hover{
-    border-color: rgba(255,77,223,.28) !important;
-    box-shadow: var(--glow2);
-    transform: translateY(-1px);
-    transition: .18s ease;
-  }
-
-  /* Badges */
-  .badge-warning{
-    background: linear-gradient(90deg, rgba(163,255,18,.95), rgba(34,211,238,.85)) !important;
-    color: #07110a !important;
-    border: 1px solid rgba(163,255,18,.30);
-    box-shadow: 0 0 .9rem rgba(163,255,18,.18);
-    border-radius: 999px;
-    padding: .35rem .55rem;
-    font-weight: 900;
-  }
-
-  /* HR */
-  hr{ border-color: rgba(138,180,255,.16); }
-
-  /* Text tweaks */
-  .text-muted{ color: var(--muted) !important; }
-
-  /* FORCE DARK BACKGROUND (override template & bootstrap) */
-html, body{
-  background-color: #070A12 !important;
-  color: var(--text);
-}
-
-/* wrapper utama admin template */
-.content-wrapper,
-.container-fluid,
-.main-content,
-.wrapper{
-  background: transparent !important;
-}
-
-/* bootstrap default card putih */
-.card{
-  background: linear-gradient(180deg, rgba(12,18,35,.92), rgba(12,18,35,.75)) !important;
-  border: 1px solid var(--border);
-  box-shadow: 0 20px 65px rgba(0,0,0,.55);
-  color: var(--text);
-}
-
-/* table / section putih */
-.table,
-.table th,
-.table td{
-  background-color: transparent !important;
-  color: var(--text);
-}
-
-/* dropdown & modal */
-.dropdown-menu,
-.modal-content{
-  background: linear-gradient(180deg, rgba(12,18,35,.96), rgba(12,18,35,.85)) !important;
-  color: var(--text);
-  border: 1px solid var(--border);
-  box-shadow: 0 25px 80px rgba(0,0,0,.6);
-}
-
-/* form control */
-.form-control,
-.custom-select{
-  background: rgba(12,18,35,.75) !important;
-  border: 1px solid rgba(138,180,255,.25);
-  color: var(--text);
-}
-.form-control::placeholder{
-  color: rgba(234,240,255,.45);
-}
-
-/* navbar / header kalau masih putih */
-.navbar,
-.header,
-.topbar{
-  background: linear-gradient(90deg, rgba(12,18,35,.95), rgba(8,12,26,.95)) !important;
-  border-bottom: 1px solid var(--border);
-}
-
-html, body { height: 100%; }
-
-/* area bawah (footer) */
-.main-footer{
-  background: rgba(7,11,20,.85) !important;
-  color: rgba(229,231,235,.85) !important;
-  border-top: 1px solid rgba(255,255,255,.10) !important;
-}
-
-/* kalau ada link di footer */
-.main-footer a{
-  color: rgba(56,189,248,.95) !important;
-  text-decoration: none;
-}
-.main-footer a:hover{ text-decoration: underline; }
-
-/* kadang putihnya berasal dari wrapper/content */
-.content-wrapper,
-.wrapper,
-.content{
-  background: transparent !important;
-}
-
-</style>
-
-
-<div class="dash-wrap">
-
-  <!-- HERO -->
-  <div class="dash-hero mb-3">
-    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-2">
-      <div>
-        <div class="mb-1">
-          <span class="hero-chip">🏛️ Sistem PPDB Online</span>
-          <span class="hero-chip">Tahun Ajaran 2025/2026</span>
-          <span class="hero-chip">Panel Admin</span>
+<!-- KPI ROW -->
+<div class="row mb-4">
+    <div class="col-sm-6 col-xl-3 mb-3 mb-xl-0">
+        <div class="civic-kpi">
+            <div class="civic-kpi-top">
+                <span class="civic-kpi-label">Total Pendaftar</span>
+                <div class="civic-kpi-icon"><i class="fas fa-users"></i></div>
+            </div>
+            <div class="civic-kpi-val"><?= number_format((int) ($totalPendaftar ?? 0)) ?></div>
+            <div class="civic-kpi-foot">
+                <span style="color:var(--ok); font-weight:700;"><?= (int) ($diterimaPendaftar ?? 0) ?> diterima</span>
+                &bull;
+                <span style="color:var(--err); font-weight:700;"><?= (int) ($ditolakPendaftar ?? 0) ?> ditolak</span>
+            </div>
         </div>
-        <h3 class="hero-title">Beranda</h3>
-        <p class="hero-sub">Ringkasan data & aktivitas terbaru untuk membantu pengelolaan PPDB.</p>
-      </div>
-
-      <div class="text-muted small text-lg-right">
-        Login sebagai: <b><?= esc(session()->get('nama_user')) ?></b><br>
-        <?= esc(session()->get('email')) ?>
-      </div>
-    </div>
-  </div>
-
-  <div class="alert alert-gov mb-3">
-    ⚠️ Info: Pastikan pengumuman resmi selalu diaktifkan sesuai jadwal dan lakukan verifikasi data sekolah secara berkala.
-  </div>
-
-  <!-- STATS -->
-  <div class="row">
-    <div class="col-12 col-md-6 col-lg-3 mb-3">
-      <div class="stat">
-        <div class="stat-ico"><i class="fas fa-school"></i></div>
-        <div>
-          <div class="lbl">Total Sekolah</div>
-          <b><?= (int)$totalSekolah ?></b>
-          <div class="hint">Data sekolah terdaftar</div>
-        </div>
-      </div>
     </div>
 
-    <div class="col-12 col-md-6 col-lg-3 mb-3">
-      <div class="stat">
-        <div class="stat-ico"><i class="fas fa-users"></i></div>
-        <div>
-          <div class="lbl">Total Kuota</div>
-          <b><?= number_format((int)$totalKuota) ?></b>
-          <div class="hint">Akumulasi kuota sekolah</div>
+    <div class="col-sm-6 col-xl-3 mb-3 mb-xl-0">
+        <div class="civic-kpi" style="border-top: 3px solid var(--terracotta);">
+            <div class="civic-kpi-top">
+                <span class="civic-kpi-label">Antrean Verifikasi</span>
+                <div class="civic-kpi-icon" style="color:var(--terracotta);"><i class="fas fa-hourglass-half"></i></div>
+            </div>
+            <div class="civic-kpi-val"><?= number_format((int) ($pendingPendaftar ?? 0)) ?></div>
+            <div class="civic-kpi-foot">
+                <a href="<?= base_url('admin/validasi') ?>" style="font-weight:700;">Buka Meja Verifikasi &rarr;</a>
+            </div>
         </div>
-      </div>
     </div>
 
-    <div class="col-12 col-md-6 col-lg-3 mb-3">
-      <div class="stat">
-        <div class="stat-ico"><i class="fas fa-bullhorn"></i></div>
-        <div>
-          <div class="lbl">Total Pengumuman</div>
-          <b><?= (int)$totalPengumuman ?></b>
-          <div class="hint">Semua pengumuman dibuat</div>
+    <div class="col-sm-6 col-xl-3 mb-3 mb-sm-0">
+        <div class="civic-kpi">
+            <div class="civic-kpi-top">
+                <span class="civic-kpi-label">Sekolah &amp; Kuota</span>
+                <div class="civic-kpi-icon"><i class="fas fa-school"></i></div>
+            </div>
+            <div class="civic-kpi-val"><?= number_format((int) ($totalSekolah ?? 0)) ?></div>
+            <div class="civic-kpi-foot">
+                Daya tampung: <strong class="font-mono"><?= number_format((int) ($totalKuota ?? 0)) ?></strong> kursi
+            </div>
         </div>
-      </div>
     </div>
 
-    <div class="col-12 col-md-6 col-lg-3 mb-3">
-      <div class="stat">
-        <div class="stat-ico"><i class="fas fa-check-circle"></i></div>
-        <div>
-          <div class="lbl">Pengumuman Aktif</div>
-          <b><?= (int)$aktifPengumuman ?></b>
-          <div class="hint">Ditampilkan ke publik</div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="civic-kpi">
+            <div class="civic-kpi-top">
+                <span class="civic-kpi-label">Edaran &amp; Evaluasi</span>
+                <div class="civic-kpi-icon"><i class="fas fa-bullhorn"></i></div>
+            </div>
+            <div class="civic-kpi-val"><?= (int) ($aktifPengumuman ?? 0) ?> <span style="font-size:0.95rem; font-weight:500; color:var(--ink-muted);">/ <?= (int) ($totalPengumuman ?? 0) ?></span></div>
+            <div class="civic-kpi-foot">
+                Masukan masyarakat: <strong class="font-mono"><?= (int) ($totalFeedback ?? 0) ?></strong> laporan
+            </div>
         </div>
-      </div>
     </div>
-  </div>
+</div>
 
-  <!-- PANELS -->
-  <div class="row">
-    <div class="col-12 col-lg-8 mb-3">
-      <div class="cardx">
-        <div class="cardx-head">
-          <h6 class="cardx-title"><span class="ico">📰</span> Pengumuman Terbaru</h6>
-          <a class="btn btn-sm btn-primary" href="<?= base_url('pengumuman') ?>">
-            Lihat Semua
-          </a>
-        </div>
-        <div class="cardx-body">
-          <?php if (!empty($pengumumanTerbaru)): ?>
-            <?php foreach ($pengumumanTerbaru as $p): ?>
-              <div class="list-item">
-                <div class="d-flex justify-content-between align-items-start gap-2">
-                  <div>
-                    <div class="list-title"><?= esc($p['judul']) ?></div>
-                    <div class="list-meta">
-                      <?= !empty($p['created_at']) ? date('d M Y', strtotime($p['created_at'])) : '-' ?>
-                      • Kategori: <b><?= esc($p['kategori'] ?? 'Umum') ?></b>
-                      <?php if (($p['is_active'] ?? 0) == 1): ?>
-                        • <span class="badge badge-warning">Aktif</span>
-                      <?php endif; ?>
-                    </div>
-                  </div>
-                  <a class="btn btn-sm btn-outline-primary"
-                     href="<?= base_url('pengumuman/'.$p['slug']) ?>">
-                    Detail
-                  </a>
+<div class="row">
+    <!-- PENDAFTAR TERBARU -->
+    <div class="col-lg-8 mb-4 mb-lg-0">
+        <div class="civic-sheet h-100">
+            <div class="civic-sheet-head">
+                <h2 class="civic-sheet-title">
+                    <i class="fas fa-user-check" style="color:var(--indigo);"></i>
+                    <span>Berkas Pendaftar Terbaru</span>
+                </h2>
+                <a href="<?= base_url('admin/validasi') ?>" class="btn-civic btn-civic-primary btn-civic-sm">
+                    <span>Kelola Semua Berkas</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="p-0">
+                <div class="civic-table-wrap" style="border:none; border-radius:0;">
+                    <table class="civic-table">
+                        <thead>
+                            <tr>
+                                <th>Peserta</th>
+                                <th>Sekolah Tujuan 1</th>
+                                <th>Jalur / Nilai</th>
+                                <th>Status</th>
+                                <th style="text-align:right;">Tindakan</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php if (!empty($pendaftarTerbaru)): ?>
+                                <?php foreach ($pendaftarTerbaru as $r): ?>
+                                    <?php [$bCls, $bLbl] = $statusBadge($r['status'] ?? 'submit'); ?>
+                                    <tr>
+                                        <td>
+                                            <div style="font-weight:700;"><?= esc($r['nama_lengkap']) ?></div>
+                                            <div class="font-mono text-muted-civic" style="font-size:0.74rem;">
+                                                NISN: <?= esc($r['nisn']) ?>
+                                            </div>
+                                        </td>
+                                        <td style="font-size:0.84rem; font-weight:600;">
+                                            <?= esc(trim($r['nama_sekolah'] ?? ('#' . ($r['id_sekolah'] ?? '-')))) ?>
+                                        </td>
+                                        <td>
+                                            <span class="civic-badge"><?= esc($r['nama_jalur'] ?? '-') ?></span>
+                                            <span class="font-mono ml-1" style="font-size:0.78rem; font-weight:700;">
+                                                <?= esc($r['nilai_rata_rata'] ?? '-') ?>
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span class="civic-badge <?= esc($bCls) ?>">
+                                                <span class="civic-badge-dot"></span>
+                                                <?= esc($bLbl) ?>
+                                            </span>
+                                        </td>
+                                        <td style="text-align:right;">
+                                            <a href="<?= base_url('admin/validasi?id=' . $r['id_pendaftaran']) ?>" class="btn-civic btn-civic-outline btn-civic-sm">
+                                                Periksa
+                                            </a>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            <?php else: ?>
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted-civic py-5">
+                                        Belum ada berkas pendaftaran peserta yang masuk.
+                                    </td>
+                                </tr>
+                            <?php endif; ?>
+                        </tbody>
+                    </table>
                 </div>
-              </div>
-            <?php endforeach; ?>
-          <?php else: ?>
-            <div class="text-muted">Belum ada pengumuman.</div>
-          <?php endif; ?>
+            </div>
         </div>
-      </div>
     </div>
 
-    <div class="col-12 col-lg-4 mb-3">
-      <div class="cardx">
-        <div class="cardx-head">
-          <h6 class="cardx-title"><span class="ico">⚙️</span> Quick Actions</h6>
+    <!-- AKSI CEPAT & PENGUMUMAN -->
+    <div class="col-lg-4">
+        <div class="civic-sheet mb-4">
+            <div class="civic-sheet-head">
+                <h3 class="civic-sheet-title">
+                    <i class="fas fa-sliders-h" style="color:var(--terracotta);"></i>
+                    <span>Navigasi Cepat Operator</span>
+                </h3>
+            </div>
+            <div class="civic-sheet-body d-flex flex-column gap-2">
+                <a href="<?= base_url('admin/validasi') ?>" class="btn-civic btn-civic-primary" style="justify-content:flex-start;">
+                    <i class="fas fa-user-check" style="width:20px;"></i>
+                    <span>Verifikasi Berkas Pendaftar</span>
+                </a>
+                <a href="<?= base_url('sekolah') ?>" class="btn-civic btn-civic-outline" style="justify-content:flex-start;">
+                    <i class="fas fa-school" style="width:20px;"></i>
+                    <span>Kelola Data Sekolah &amp; Kuota</span>
+                </a>
+                <a href="<?= base_url('admin/feedback') ?>" class="btn-civic btn-civic-outline" style="justify-content:flex-start;">
+                    <i class="fas fa-inbox" style="width:20px;"></i>
+                    <span>Kotak Masuk Evaluasi Publik</span>
+                </a>
+                <a href="<?= base_url('pengumuman') ?>" class="btn-civic btn-civic-outline" style="justify-content:flex-start;">
+                    <i class="fas fa-bullhorn" style="width:20px;"></i>
+                    <span>Tinjau Halaman Pengumuman</span>
+                </a>
+            </div>
         </div>
-        <div class="cardx-body">
-          <a href="<?= base_url('sekolah') ?>" class="btn btn-primary btn-block mb-2">
-            <i class="fas fa-school"></i> Kelola Sekolah
-          </a>
-          <a href="<?= base_url('profile') ?>" class="btn btn-outline-dark btn-block">
-            <i class="fas fa-user"></i> Profil Saya
-          </a>
 
-          <hr>
-          <div class="text-muted small">
-            ✅ Dashboard ini dibuat untuk ringkasan cepat: memudahkan admin memantau data PPDB tanpa membuka menu satu per satu.
-          </div>
+        <div class="civic-sheet">
+            <div class="civic-sheet-head">
+                <h3 class="civic-sheet-title">
+                    <i class="fas fa-newspaper" style="color:var(--indigo);"></i>
+                    <span>Edaran Publik Terbaru</span>
+                </h3>
+            </div>
+            <div class="civic-sheet-body">
+                <?php if (!empty($pengumumanTerbaru)): ?>
+                    <?php foreach ($pengumumanTerbaru as $i => $p): ?>
+                        <div style="<?= $i > 0 ? 'margin-top:12px; padding-top:12px; border-top:1px dashed var(--line-subtle);' : '' ?>">
+                            <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+                                <span class="civic-badge civic-badge-indigo"><?= esc($p['kategori'] ?? 'Umum') ?></span>
+                                <span class="font-mono text-muted-civic" style="font-size:0.72rem;">
+                                    <?= !empty($p['created_at']) ? date('d M Y', strtotime($p['created_at'])) : '-' ?>
+                                </span>
+                            </div>
+                            <a href="<?= base_url('pengumuman/' . $p['slug']) ?>" style="font-weight:700; font-size:0.88rem; color:var(--ink); display:block;">
+                                <?= esc($p['judul']) ?>
+                            </a>
+                        </div>
+                    <?php endforeach; ?>
+                <?php else: ?>
+                    <div class="text-muted-civic small">Belum ada pengumuman.</div>
+                <?php endif; ?>
+            </div>
         </div>
-      </div>
     </div>
-  </div>
-
 </div>
 
 <?= $this->endSection() ?>

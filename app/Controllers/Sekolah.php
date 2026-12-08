@@ -59,10 +59,8 @@ class Sekolah extends BaseController
 
     $this->ModelSekolah->insertData($data);
 
-    session()->setFlashdata('pesan', 'Data sekolah berhasil disimpan');
-
-    // ✅ INI YANG BENAR
-    return redirect()->to('sekolah');
+    return redirect()->to(base_url('sekolah'))
+        ->with('success', 'Data sekolah baru berhasil ditambahkan.');
     }
 
 public function update()
@@ -98,8 +96,8 @@ public function delete()
         ->where('id_sekolah', $id)
         ->delete();
 
-    return redirect()->to('sekolah')
-        ->with('success', 'Data berhasil dihapus');
+    return redirect()->to(base_url('sekolah'))
+        ->with('success', 'Data sekolah berhasil dihapus.');
 }
 
 }

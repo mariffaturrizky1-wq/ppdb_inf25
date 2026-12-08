@@ -1,536 +1,362 @@
-  <!doctype html>
-  <html lang="id">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= esc($title) ?></title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<?= $this->extend('template/template-backend-admin') ?>
+<?= $this->section('content') ?>
 
-    <!-- Optional: Icons -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<?php
+$mapStatus = function ($st) {
+    $s = strtolower(trim((string) $st));
+    if ($s === 'diterima') {
+        return ['civic-badge-ok', 'Diterima', 'diterima'];
+    }
+    if ($s === 'ditolak') {
+        return ['civic-badge-err', 'Ditolak', 'ditolak'];
+    }
+    return ['civic-badge-warn', 'Menunggu', 'submit'];
+};
 
-    <style>
-      :root{
-        --bg0:#070b14;
-        --bg1:#0b1220;
-        --glass:rgba(255,255,255,.06);
-        --stroke:rgba(255,255,255,.10);
-        --text:#e5e7eb;
-        --muted:rgba(229,231,235,.68);
-        --shadow: 0 10px 30px rgba(0,0,0,.40);
-        --brand1:#7c3aed;
-        --brand2:#06b6d4;
-        --brand3:#22c55e;
-        --danger:#ef4444;
-        --warn:#f59e0b;
-        --info:#38bdf8;
-      }
+$mapDoc = function ($st) {
+    $s = strtolower(trim((string) $st));
+    if (in_array($s, ['approved', 'valid'], true)) {
+        return ['civic-badge-ok', 'Disetujui', 'approved'];
+    }
+    if (in_array($s, ['rejected', 'invalid'], true)) {
+        return ['civic-badge-err', 'Ditolak', 'rejected'];
+    }
+    return ['civic-badge-warn', 'Menunggu', 'pending'];
+};
 
-      body{
-        background:
-          radial-gradient(1200px 800px at 20% 10%, rgba(124,58,237,.30), transparent 60%),
-          radial-gradient(900px 600px at 90% 30%, rgba(6,182,212,.22), transparent 60%),
-          radial-gradient(900px 600px at 30% 90%, rgba(34,197,94,.16), transparent 60%),
-          linear-gradient(180deg, var(--bg0), var(--bg1));
-        color: var(--text);
-        min-height: 100vh;
-      }
+$docNames = [
+    'KK'     => 'Kartu Keluarga (KK)',
+    'AKTA'   => 'Akta Kelahiran',
+    'IJAZAH' => 'Ijazah / Surat Keterangan Lulus',
+];
+?>
 
-      /* smooth */
-      *{ scroll-behavior:smooth; }
-      .muted{ color: var(--muted); }
+<style>
+  .applicant-list-scroll {
+    max-height: 68vh;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
 
-      /* top header */
-      .topbar{
-        position: sticky;
-        top: 0;
-        z-index: 30;
-        padding: 14px 0;
-        background: rgba(7,11,20,.65);
-        backdrop-filter: blur(10px);
-        border-bottom: 1px solid rgba(255,255,255,.06);
-      }
-      .brand-title{
-        font-weight: 800;
-        letter-spacing: .2px;
-        line-height: 1.1;
-        background: linear-gradient(90deg, var(--brand1), var(--brand2), var(--brand3));
-        -webkit-background-clip:text;
-        -webkit-text-fill-color:transparent;
-      }
-      .pill{
-        background: rgba(255,255,255,.08);
-        border: 1px solid rgba(255,255,255,.12);
-        color: var(--text);
-        border-radius: 999px;
-        padding: 8px 12px;
-        display: inline-flex;
-        gap: 8px;
-        align-items: center;
-      }
+  .applicant-item {
+    display: block;
+    padding: 13px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    color: var(--ink) !important;
+    margin-bottom: 8px;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+    text-decoration: none !important;
+  }
+  .applicant-item:hover {
+    border-color: var(--indigo);
+    background: var(--surface-alt);
+  }
+  .applicant-item.active {
+    border-color: var(--indigo);
+    border-left: 4px solid var(--indigo);
+    background: var(--indigo-soft);
+  }
 
-      /* glass panels */
-      .glass{
-        background: rgba(255,255,255,.05);
-        border: 1px solid rgba(255,255,255,.10);
-        border-radius: 18px;
-        backdrop-filter: blur(12px);
-        box-shadow: var(--shadow);
-      }
+  .filter-pill-btn {
+    border: 1px solid var(--line);
+    background: var(--surface-alt);
+    color: var(--ink-2);
+    border-radius: var(--r-xs);
+    padding: 4px 10px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .filter-pill-btn.active {
+    background: var(--indigo);
+    border-color: var(--indigo);
+    color: #FFFFFF;
+  }
 
-      /* layout columns */
-      .sidebar{
-        position: sticky;
-        top: 86px; /* below topbar */
-        height: calc(100vh - 110px);
-        overflow: hidden;
-      }
+  .dossier-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  @media (max-width: 767px) {
+    .dossier-meta-grid { grid-template-columns: 1fr; }
+  }
 
-      /* search */
-      .search-wrap{
-        position: relative;
-      }
-      .search{
-        padding-left: 40px;
-        background: rgba(0,0,0,.26);
-        border: 1px solid rgba(255,255,255,.12);
-        color: var(--text);
-        border-radius: 14px;
-        height: 44px;
-      }
-      .search:focus{
-        border-color: rgba(56,189,248,.55);
-        box-shadow: 0 0 0 4px rgba(56,189,248,.10);
-      }
-      .search-ico{
-        position:absolute;
-        left: 12px;
-        top: 50%;
-        transform: translateY(-50%);
-        color: rgba(229,231,235,.65);
-        pointer-events: none;
-      }
+  .dossier-meta-box {
+    background: var(--surface-alt);
+    border: 1px solid var(--line-subtle);
+    border-radius: var(--r-sm);
+    padding: 11px 14px;
+  }
 
-      /* list items */
-      .list-scroll{
-        max-height: calc(100vh - 210px);
-        overflow: auto;
-        padding-right: 6px;
-      }
-      .list-scroll::-webkit-scrollbar{ width: 8px; }
-      .list-scroll::-webkit-scrollbar-thumb{
-        background: rgba(255,255,255,.10);
-        border-radius: 20px;
-      }
+  .doc-verify-row {
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    padding: 14px 16px;
+    margin-bottom: 10px;
+  }
+</style>
 
-      .item{
-        display:block;
-        text-decoration:none;
-        color: var(--text);
-        border-radius: 16px;
-        border: 1px solid rgba(255,255,255,.10);
-        background: rgba(0,0,0,.20);
-        transition: transform .18s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease;
-        padding: 14px 14px;
-      }
-      .item:hover{
-        transform: translateY(-2px);
-        background: rgba(0,0,0,.28);
-        box-shadow: 0 12px 26px rgba(0,0,0,.25);
-      }
-      .item.active{
-        border-color: rgba(56,189,248,.55);
-        box-shadow: 0 0 0 4px rgba(56,189,248,.10);
-        background: rgba(56,189,248,.08);
-      }
+<?php if (session()->getFlashdata('pesan')): ?>
+    <div class="civic-alert civic-alert-info">
+        <i class="fas fa-info-circle mt-1"></i>
+        <div><?= esc(session()->getFlashdata('pesan')) ?></div>
+    </div>
+<?php endif; ?>
 
-      .status-chip{
-        border-radius: 999px;
-        padding: 6px 10px;
-        font-size: 12px;
-        font-weight: 700;
-        letter-spacing: .8px;
-        text-transform: uppercase;
-        border: 1px solid rgba(255,255,255,.12);
-        background: rgba(255,255,255,.06);
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-      }
-      .chip-submit{ border-color: rgba(245,158,11,.35); background: rgba(245,158,11,.10); }
-      .chip-diterima{ border-color: rgba(34,197,94,.35); background: rgba(34,197,94,.10); }
-      .chip-ditolak{ border-color: rgba(239,68,68,.35); background: rgba(239,68,68,.10); }
-      .chip-pending{ border-color: rgba(245,158,11,.35); background: rgba(245,158,11,.10); }
-      .chip-approved{ border-color: rgba(34,197,94,.35); background: rgba(34,197,94,.10); }
-      .chip-rejected{ border-color: rgba(239,68,68,.35); background: rgba(239,68,68,.10); }
+<div class="row">
+    <!-- LEFT: DAFTAR PENDAFTAR -->
+    <div class="col-lg-5 mb-4 mb-lg-0">
+        <div class="civic-sheet">
+            <div class="civic-sheet-head">
+                <h2 class="civic-sheet-title">
+                    <i class="fas fa-users" style="color:var(--indigo);"></i>
+                    <span>Antrean Pendaftar</span>
+                </h2>
+                <span class="civic-badge"><?= count($rows ?? []) ?> Berkas</span>
+            </div>
 
-      /* detail header */
-      .detail-head{
-        border-radius: 18px;
-        border: 1px solid rgba(255,255,255,.10);
-        background:
-          radial-gradient(800px 240px at 15% 20%, rgba(124,58,237,.18), transparent 55%),
-          radial-gradient(800px 240px at 85% 30%, rgba(6,182,212,.14), transparent 55%),
-          rgba(0,0,0,.18);
-        padding: 16px;
-      }
+            <div class="civic-sheet-body">
+                <div class="mb-2">
+                    <input id="qSearch" type="search" class="civic-input" placeholder="Cari nama, NISN, atau nomor registrasi...">
+                </div>
 
-      /* cards */
-      .info-card{
-        border-radius: 16px;
-        border: 1px solid rgba(255,255,255,.10);
-        background: rgba(0,0,0,.18);
-        padding: 14px;
-        height: 100%;
-      }
+                <div class="d-flex flex-wrap gap-1 mb-3">
+                    <button type="button" class="filter-pill-btn active" data-st="all">Semua</button>
+                    <button type="button" class="filter-pill-btn" data-st="submit">Menunggu</button>
+                    <button type="button" class="filter-pill-btn" data-st="diterima">Diterima</button>
+                    <button type="button" class="filter-pill-btn" data-st="ditolak">Ditolak</button>
+                </div>
 
-      /* documents as cards */
-      .doc-card{
-        border-radius: 16px;
-        border: 1px solid rgba(255,255,255,.10);
-        background: rgba(0,0,0,.18);
-        padding: 14px;
-        transition: .18s ease;
-      }
-      .doc-card:hover{
-        background: rgba(0,0,0,.24);
-        transform: translateY(-1px);
-      }
-
-      /* buttons */
-      .btn-soft{
-        background: rgba(255,255,255,.10);
-        border: 1px solid rgba(255,255,255,.16);
-        color: #fff;
-        border-radius: 14px;
-      }
-      .btn-soft:hover{ background: rgba(255,255,255,.16); color:#fff; }
-      .btn-primary, .btn-success, .btn-danger{
-        border-radius: 14px;
-      }
-      .btn-outline-light{
-        border-radius: 14px;
-        border-color: rgba(255,255,255,.20);
-        color: rgba(255,255,255,.88);
-      }
-      .btn-outline-light:hover{
-        background: rgba(255,255,255,.10);
-        border-color: rgba(255,255,255,.25);
-        color:#fff;
-      }
-
-      /* separators */
-      .hr{
-        height:1px;
-        background: rgba(255,255,255,.10);
-        margin: 18px 0;
-      }
-
-      /* responsive polish */
-      @media (max-width: 992px){
-        .sidebar{ position: static; height: auto; }
-        .list-scroll{ max-height: 44vh; }
-        .topbar{ position: static; }
-      }
-
-    </style>
-  </head>
-
-  <body>
-
-    <!-- TOPBAR -->
-    <div class="topbar">
-      <div class="container">
-        <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between">
-          <div>
-            <div class="h4 mb-0 brand-title">Panel Validasi Admin</div>
-            <div class="muted small">Pilih pendaftar → cek detail & dokumen → beri keputusan.</div>
-          </div>
-          <div class="d-flex flex-wrap gap-2 align-items-center">
-            <span class="pill">
-              <i class="bi bi-person-badge"></i>
-              <span class="small">Login: <?= esc(session()->get('nama_user')) ?></span>
-            </span>
-            <a href="<?= base_url('admin') ?>" class="btn btn-soft btn-sm">
-              <i class="bi bi-grid-1x2 me-1"></i> Dashboard
-            </a>
-            <a href="<?= base_url('auth/logout') ?>" class="btn btn-danger btn-sm">
-              <i class="bi bi-box-arrow-right me-1"></i> Logout
-            </a>
-          </div>
+                <div class="applicant-list-scroll" id="applicantList">
+                    <?php if (!empty($rows)): ?>
+                        <?php foreach ($rows as $r): ?>
+                            <?php
+                            [$bCls, $bLbl, $normSt] = $mapStatus($r['status'] ?? 'submit');
+                            $isActive = ((int) $activeId === (int) $r['id_pendaftaran']) ? 'active' : '';
+                            $searchTxt = strtolower(($r['no_pendaftaran'] ?? '') . ' ' . ($r['nama_lengkap'] ?? '') . ' ' . ($r['nisn'] ?? '') . ' ' . ($r['sekolah_pilihan1'] ?? ''));
+                            ?>
+                            <a class="applicant-item <?= $isActive ?>"
+                               data-text="<?= esc($searchTxt) ?>"
+                               data-status="<?= esc($normSt) ?>"
+                               href="<?= base_url('admin/validasi?id=' . $r['id_pendaftaran']) ?>">
+                                <div class="d-flex justify-content-between align-items-start gap-2">
+                                    <div style="min-width:0;">
+                                        <div style="font-weight:700; font-size:0.92rem;"><?= esc($r['nama_lengkap']) ?></div>
+                                        <div class="font-mono text-muted-civic" style="font-size:0.74rem;">
+                                            NISN: <?= esc($r['nisn']) ?> &bull; <?= esc($r['no_pendaftaran']) ?>
+                                        </div>
+                                        <?php if (!empty($r['sekolah_pilihan1'])): ?>
+                                            <div style="font-size:0.78rem; color:var(--indigo); font-weight:600; margin-top:2px;">
+                                                <?= esc(trim($r['sekolah_pilihan1'])) ?>
+                                            </div>
+                                        <?php endif; ?>
+                                    </div>
+                                    <span class="civic-badge <?= esc($bCls) ?>">
+                                        <?= esc($bLbl) ?>
+                                    </span>
+                                </div>
+                            </a>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <div class="text-center text-muted-civic py-4">Belum ada data pendaftar.</div>
+                    <?php endif; ?>
+                </div>
+            </div>
         </div>
-      </div>
     </div>
 
-    <div class="container py-4">
-
-      <?php if (session()->getFlashdata('pesan')): ?>
-        <div class="alert alert-warning glass border-0 text-white">
-          <i class="bi bi-exclamation-triangle me-1"></i>
-          <?= session()->getFlashdata('pesan') ?>
-        </div>
-      <?php endif; ?>
-
-      <div class="row g-3">
-        <!-- SIDEBAR LIST -->
-        <div class="col-lg-5">
-          <div class="glass p-3 sidebar">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-              <div class="fw-semibold">
-                <i class="bi bi-people me-1"></i> Daftar Pendaftar
-              </div>
-              <span class="pill">
-                <i class="bi bi-hash"></i>
-                <span class="small">Total: <?= count($rows) ?></span>
-              </span>
-            </div>
-
-            <div class="search-wrap mb-3">
-              <i class="bi bi-search search-ico"></i>
-              <input id="q" class="form-control search" placeholder="Cari nama / NISN / nomor pendaftaran...">
-            </div>
-
-            <div id="list" class="d-grid gap-2 list-scroll">
-              <?php foreach($rows as $r): ?>
-                <?php
-                  $st = $r['status'] ?? 'submit';
-                  $active = ($activeId == $r['id_pendaftaran']) ? 'active' : '';
-
-                  $chipClass = match($st){
-                    'submit' => 'chip-submit',
-                    'diterima' => 'chip-diterima',
-                    'ditolak' => 'chip-ditolak',
-                    default => '',
-                  };
-                  $chipIcon = match($st){
-                    'submit' => 'bi-hourglass-split',
-                    'diterima' => 'bi-check2-circle',
-                    'ditolak' => 'bi-x-circle',
-                    default => 'bi-dot',
-                  };
-                ?>
-
-                <a class="item <?= $active ?>"
-                  data-text="<?= strtolower(($r['no_pendaftaran'] ?? '').' '.($r['nama_lengkap'] ?? '').' '.($r['nisn'] ?? '')) ?>"
-                  href="<?= base_url('admin/validasi?id='.$r['id_pendaftaran']) ?>">
-
-                  <div class="d-flex justify-content-between align-items-start gap-2">
-                    <div class="flex-grow-1">
-                      <div class="fw-semibold mb-1"><?= esc($r['nama_lengkap']) ?></div>
-                      <div class="muted small"><i class="bi bi-person-vcard me-1"></i>NISN: <?= esc($r['nisn']) ?></div>
-                      <div class="muted small"><i class="bi bi-receipt me-1"></i><?= esc($r['no_pendaftaran']) ?></div>
-                    </div>
-                    <span class="status-chip <?= $chipClass ?>">
-                      <i class="bi <?= $chipIcon ?>"></i> <?= esc($st) ?>
-                    </span>
-                  </div>
-
-                </a>
-              <?php endforeach; ?>
-            </div>
-          </div>
-        </div>
-
-        <!-- DETAIL -->
-        <div class="col-lg-7">
-          <div class="glass p-3 p-md-4">
-
+    <!-- RIGHT: MEJA PEMERIKSAAN DETAIL -->
+    <div class="col-lg-7">
+        <div class="civic-sheet">
             <?php if (!$detail): ?>
-              <div class="text-center py-5">
-                <div class="display-6 fw-bold mb-2">Pilih Pendaftar</div>
-                <div class="muted">Klik salah satu data di kiri untuk melihat detail dan dokumen.</div>
-              </div>
+                <div class="civic-sheet-body text-center py-5">
+                    <i class="fas fa-clipboard-check mb-3" style="font-size:2.2rem; color:var(--ink-faint);"></i>
+                    <h3 style="font-size:1.15rem; margin-bottom:6px;">Pilih Berkas Pendaftar</h3>
+                    <p class="text-muted-civic mb-0">Pilih salah satu peserta di panel sebelah kiri untuk memeriksa dokumen dan menetapkan keputusan verifikasi.</p>
+                </div>
             <?php else: ?>
-              <?php
-                $stMain = $detail['status'] ?? 'submit';
-                $mainChip = match($stMain){
-                  'submit' => 'chip-submit',
-                  'diterima' => 'chip-diterima',
-                  'ditolak' => 'chip-ditolak',
-                  default => '',
-                };
-                $mainIcon = match($stMain){
-                  'submit' => 'bi-hourglass-split',
-                  'diterima' => 'bi-check2-circle',
-                  'ditolak' => 'bi-x-circle',
-                  default => 'bi-dot',
-                };
-              ?>
-
-              <!-- header -->
-              <div class="detail-head mb-3">
-                <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
-                  <div>
-                    <div class="h5 fw-bold mb-1"><?= esc($detail['nama_lengkap']) ?></div>
-                    <div class="muted small">
-                      <i class="bi bi-receipt me-1"></i>No: <?= esc($detail['no_pendaftaran']) ?>
-                      <span class="mx-1">•</span>
-                      <i class="bi bi-person-vcard me-1"></i>NISN: <?= esc($detail['nisn']) ?>
-                    </div>
-                  </div>
-                  <span class="status-chip <?= $mainChip ?>">
-                    <i class="bi <?= $mainIcon ?>"></i> Status: <?= esc($stMain) ?>
-                  </span>
-                </div>
-
-                <?php if (!empty($detail['keterangan'])): ?>
-                  <div class="mt-3 muted small">
-                    <i class="bi bi-info-circle me-1"></i>
-                    Keterangan terakhir: <?= esc($detail['keterangan']) ?>
-                  </div>
-                <?php endif; ?>
-              </div>
-
-              <!-- info -->
-              <div class="row g-3">
-                <div class="col-md-6">
-                  <div class="info-card">
-                    <div class="muted small mb-1"><i class="bi bi-building me-1"></i>Asal Sekolah</div>
-                    <div class="fw-semibold"><?= esc($detail['asal_sekolah'] ?? '-') ?></div>
-                  </div>
-                </div>
-                <div class="col-md-6">
-                  <div class="info-card">
-                    <div class="muted small mb-1"><i class="bi bi-geo-alt me-1"></i>Alamat</div>
-                    <div class="fw-semibold"><?= esc($detail['alamat'] ?? '-') ?></div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="hr"></div>
-
-              <!-- documents -->
-              <div class="d-flex justify-content-between align-items-center mb-2">
-                <div class="fw-semibold"><i class="bi bi-folder2-open me-1"></i> Dokumen</div>
-                <span class="pill"><i class="bi bi-files"></i><span class="small"><?= count($dok) ?> item</span></span>
-              </div>
-
-              <div class="d-grid gap-2">
-                <?php foreach($dok as $d): ?>
-                  <?php
-                    $stDoc = $d['status'] ?? 'pending';
-                    $docChip = match($stDoc){
-                      'approved' => 'chip-approved',
-                      'rejected' => 'chip-rejected',
-                      default => 'chip-pending',
-                    };
-                    $docIcon = match($stDoc){
-                      'approved' => 'bi-check2-circle',
-                      'rejected' => 'bi-x-circle',
-                      default => 'bi-hourglass-split',
-                    };
-                  ?>
-
-                  <div class="doc-card">
-                    <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
-                      <div>
-                        <div class="fw-semibold mb-1"><?= esc($d['jenis']) ?></div>
-                        <div class="muted small">
-                          <i class="bi bi-paperclip me-1"></i><?= esc($d['file_path']) ?>
+                <?php [$mainCls, $mainLbl] = $mapStatus($detail['status'] ?? 'submit'); ?>
+                <div class="civic-sheet-head">
+                    <div>
+                        <div class="font-mono text-muted-civic" style="font-size:0.72rem;">
+                            NO. REGISTRASI: <strong style="color:var(--ink);"><?= esc($detail['no_pendaftaran'] ?? '-') ?></strong>
                         </div>
-                      </div>
-                      <span class="status-chip <?= $docChip ?>">
-                        <i class="bi <?= $docIcon ?>"></i> <?= esc($stDoc) ?>
-                      </span>
+                        <h2 class="civic-sheet-title" style="font-size:1.15rem; margin-top:2px;">
+                            <?= esc($detail['nama_lengkap']) ?>
+                        </h2>
                     </div>
-
-                    <div class="d-flex flex-wrap gap-2 align-items-center mt-3">
-                    <a class="btn btn-sm btn-primary"
-   target="_blank"
-   href="<?= base_url('dokumen/view/'.$d['id']) ?>">
-  <i class="bi bi-eye me-1"></i> Lihat File
-</a>
-
-
-                      <form method="post" action="<?= base_url('admin/dokumen/set-status') ?>" class="d-flex flex-wrap gap-2 ms-auto">
-                        <?= csrf_field() ?>
-                        <input type="hidden" name="id_pendaftaran" value="<?= esc($detail['id_pendaftaran']) ?>">
-                        <input type="hidden" name="id_dokumen" value="<?= esc($d['id']) ?>">
-
-                        <select class="form-select form-select-sm" name="status" required style="min-width: 150px; border-radius: 14px; background: rgba(0,0,0,.26); border:1px solid rgba(255,255,255,.12); color: var(--text);">
-                          <option value="pending"  <?= $stDoc==='pending' ? 'selected' : '' ?>>pending</option>
-                          <option value="approved" <?= $stDoc==='approved' ? 'selected' : '' ?>>approved</option>
-                          <option value="rejected" <?= $stDoc==='rejected' ? 'selected' : '' ?>>rejected</option>
-                        </select>
-
-                        <button class="btn btn-success btn-sm">
-                          <i class="bi bi-save2 me-1"></i> Simpan
-                        </button>
-                      </form>
-                    </div>
-                  </div>
-
-                <?php endforeach; ?>
-              </div>
-
-              <div class="hr"></div>
-
-              <!-- decision -->
-              <div class="fw-semibold mb-2"><i class="bi bi-shield-check me-1"></i> Keputusan Admin</div>
-              <form method="post" action="<?= base_url('admin/validasi/set-status') ?>">
-                <?= csrf_field() ?>
-                <input type="hidden" name="id_pendaftaran" value="<?= esc($detail['id_pendaftaran']) ?>">
-
-                <div class="row g-2 align-items-center">
-                  <div class="col-md-4">
-                    <select class="form-select" name="status" required
-                            style="border-radius: 14px; background: rgba(0,0,0,.26); border:1px solid rgba(255,255,255,.12); color: var(--text);">
-                      <option value="diterima" <?= ($detail['status'] ?? '') === 'diterima' ? 'selected' : '' ?>>diterima</option>
-                      <option value="ditolak"  <?= ($detail['status'] ?? '') === 'ditolak' ? 'selected' : '' ?>>ditolak</option>
-                    </select>
-                  </div>
-                  <div class="col-md-8">
-                    <input class="form-control"
-                          name="keterangan"
-                          value="<?= esc($detail['keterangan'] ?? '') ?>"
-                          placeholder="Keterangan (opsional), mis. dokumen kurang jelas"
-                          style="border-radius: 14px; background: rgba(0,0,0,.26); border:1px solid rgba(255,255,255,.12); color: var(--text);">
-                  </div>
+                    <span class="civic-badge <?= esc($mainCls) ?>" style="font-size:0.78rem; padding:6px 12px;">
+                        <span class="civic-badge-dot"></span>
+                        <?= esc($mainLbl) ?>
+                    </span>
                 </div>
 
-                <div class="d-flex flex-wrap gap-2 mt-3">
-                  <button class="btn btn-success">
-                    <i class="bi bi-check2-square me-1"></i> Simpan Keputusan
-                  </button>
-                  <a href="<?= base_url('admin/validasi') ?>" class="btn btn-outline-light">
-                    <i class="bi bi-arrow-counterclockwise me-1"></i> Reset Pilihan
-                  </a>
+                <div class="civic-sheet-body">
+                    <!-- BIODATA & PILIHAN -->
+                    <div class="dossier-meta-grid mb-4">
+                        <div class="dossier-meta-box">
+                            <div class="font-mono text-muted-civic" style="font-size:0.68rem; text-transform:uppercase;">NISN &amp; Sekolah Asal</div>
+                            <div style="font-weight:700;"><span class="font-mono"><?= esc($detail['nisn']) ?></span> &bull; <?= esc($detail['asal_sekolah'] ?? '-') ?></div>
+                        </div>
+
+                        <div class="dossier-meta-box">
+                            <div class="font-mono text-muted-civic" style="font-size:0.68rem; text-transform:uppercase;">Jalur &amp; Nilai Rata-rata</div>
+                            <div style="font-weight:700;">
+                                <?= esc($detail['nama_jalur'] ?? ('Jalur #' . ($detail['jalur_id'] ?? '-'))) ?>
+                                &bull; <span class="font-mono" style="color:var(--indigo);"><?= esc($detail['nilai_rata_rata'] ?? '-') ?></span>
+                            </div>
+                        </div>
+
+                        <div class="dossier-meta-box">
+                            <div class="font-mono text-muted-civic" style="font-size:0.68rem; text-transform:uppercase;">Pilihan Sekolah 1 &amp; 2</div>
+                            <div style="font-weight:700; color:var(--indigo);">1. <?= esc(trim($detail['sekolah_pilihan1'] ?? '-')) ?></div>
+                            <?php if (!empty($detail['sekolah_pilihan2'])): ?>
+                                <div style="font-size:0.82rem; color:var(--ink-2);">2. <?= esc(trim($detail['sekolah_pilihan2'])) ?></div>
+                            <?php endif; ?>
+                        </div>
+
+                        <div class="dossier-meta-box">
+                            <div class="font-mono text-muted-civic" style="font-size:0.68rem; text-transform:uppercase;">Alamat Domisili</div>
+                            <div style="font-weight:600; font-size:0.86rem;">
+                                <?= esc($detail['alamat'] ?? '-') ?>
+                                <?php if (!empty($detail['nama_desa']) || !empty($detail['nama_kecamatan'])): ?>
+                                    <div class="text-muted-civic" style="font-size:0.78rem;">
+                                        <?= esc(trim(($detail['nama_desa'] ?? '') . ', Kec. ' . ($detail['nama_kecamatan'] ?? ''), ', ')) ?>
+                                    </div>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- DOKUMEN UNGGAHAN -->
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <div class="font-mono" style="font-size:0.74rem; font-weight:700; text-transform:uppercase; color:var(--terracotta);">
+                            Pemeriksaan Dokumen Persyaratan (<?= count($dok ?? []) ?> Berkas)
+                        </div>
+                    </div>
+
+                    <?php if (!empty($dok)): ?>
+                        <?php foreach ($dok as $d): ?>
+                            <?php
+                            [$dCls, $dLbl, $dNorm] = $mapDoc($d['status'] ?? 'pending');
+                            $jCode = strtoupper($d['jenis'] ?? '-');
+                            ?>
+                            <div class="doc-verify-row">
+                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                                    <div>
+                                        <div style="font-weight:700;"><?= esc($docNames[$jCode] ?? $jCode) ?></div>
+                                        <div class="font-mono text-muted-civic" style="font-size:0.74rem;"><?= esc($d['file_path']) ?></div>
+                                    </div>
+                                    <span class="civic-badge <?= esc($dCls) ?>"><?= esc($dLbl) ?></span>
+                                </div>
+
+                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2" style="border-top:1px dashed var(--line-subtle);">
+                                    <a href="<?= base_url('admin/dokumen/' . $d['id'] . '/view') ?>" target="_blank" rel="noopener" class="btn-civic btn-civic-outline btn-civic-sm">
+                                        <i class="fas fa-external-link-alt"></i>
+                                        <span>Buka Berkas</span>
+                                    </a>
+
+                                    <form method="post" action="<?= base_url('admin/dokumen/set-status') ?>" class="d-flex align-items-center gap-2">
+                                        <?= csrf_field() ?>
+                                        <input type="hidden" name="id_pendaftaran" value="<?= esc($detail['id_pendaftaran']) ?>">
+                                        <input type="hidden" name="id_dokumen" value="<?= esc($d['id']) ?>">
+
+                                        <select name="status" class="civic-select" style="width:auto; min-height:34px; padding:4px 10px; font-size:0.82rem;" required>
+                                            <option value="pending"  <?= $dNorm === 'pending' ? 'selected' : '' ?>>Menunggu (Pending)</option>
+                                            <option value="approved" <?= $dNorm === 'approved' ? 'selected' : '' ?>>Valid (Disetujui)</option>
+                                            <option value="rejected" <?= $dNorm === 'rejected' ? 'selected' : '' ?>>Tolak (Perlu Perbaikan)</option>
+                                        </select>
+
+                                        <button type="submit" class="btn-civic btn-civic-primary btn-civic-sm">
+                                            <i class="fas fa-check"></i>
+                                            <span>Simpan</span>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <div class="p-3 text-center text-muted-civic mb-3" style="background:var(--surface-alt); border-radius:var(--r-sm);">
+                            Tidak ada dokumen yang terlampir pada pendaftaran ini.
+                        </div>
+                    <?php endif; ?>
+
+                    <!-- KEPUTUSAN AKHIR -->
+                    <div class="mt-4 pt-3" style="border-top:2px solid var(--line);">
+                        <div class="font-mono mb-2" style="font-size:0.74rem; font-weight:700; text-transform:uppercase; color:var(--indigo);">
+                            Keputusan Akhir Verifikasi Pendaftaran
+                        </div>
+
+                        <form method="post" action="<?= base_url('admin/validasi/set-status') ?>">
+                            <?= csrf_field() ?>
+                            <input type="hidden" name="id_pendaftaran" value="<?= esc($detail['id_pendaftaran']) ?>">
+
+                            <div class="row">
+                                <div class="col-md-4 mb-2 mb-md-0">
+                                    <label class="civic-label">Status Keputusan</label>
+                                    <select class="civic-select" name="status" required>
+                                        <option value="diterima" <?= ($detail['status'] ?? '') === 'diterima' ? 'selected' : '' ?>>Diterima (Lolos Verifikasi)</option>
+                                        <option value="ditolak"  <?= ($detail['status'] ?? '') === 'ditolak' ? 'selected' : '' ?>>Ditolak (Minta Perbaikan)</option>
+                                        <option value="submit"   <?= ($detail['status'] ?? '') === 'submit' ? 'selected' : '' ?>>Kembalikan ke Antrean</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-8">
+                                    <label class="civic-label">Catatan Verifikator untuk Peserta</label>
+                                    <input class="civic-input"
+                                           name="keterangan"
+                                           value="<?= esc($detail['keterangan'] ?? '') ?>"
+                                           placeholder="Contoh: Pindai Kartu Keluarga buram pada bagian NIK, mohon unggah ulang.">
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-end gap-2 mt-3">
+                                <button type="submit" class="btn-civic btn-civic-success">
+                                    <i class="fas fa-check-double"></i>
+                                    <span>Tetapkan Keputusan Verifikasi</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
-              </form>
             <?php endif; ?>
-
-          </div>
         </div>
-      </div>
     </div>
+</div>
 
-    <script>
-      // Search filter + small UX: highlight first visible item on Enter
-      const q = document.getElementById('q');
-      const items = [...document.querySelectorAll('[data-text]')];
+<?= $this->endSection() ?>
 
-      function filterList(){
-        const v = (q.value || '').toLowerCase().trim();
-        let firstVisible = null;
+<?= $this->section('script') ?>
+<script>
+(function(){
+    var q = document.getElementById('qSearch');
+    var items = Array.prototype.slice.call(document.querySelectorAll('.applicant-item'));
+    var filterBtns = Array.prototype.slice.call(document.querySelectorAll('.filter-pill-btn'));
+    var activeFilter = 'all';
 
-        items.forEach(el => {
-          const ok = el.getAttribute('data-text').includes(v);
-          el.style.display = ok ? '' : 'none';
-          if (ok && !firstVisible) firstVisible = el;
+    function applyFilter() {
+        var v = (q ? q.value : '').toLowerCase().trim();
+        items.forEach(function(el){
+            var matchText = el.getAttribute('data-text').indexOf(v) !== -1;
+            var matchSt = (activeFilter === 'all') || (el.getAttribute('data-status') === activeFilter);
+            el.style.display = (matchText && matchSt) ? '' : 'none';
         });
+    }
 
-        return firstVisible;
-      }
+    q && q.addEventListener('input', applyFilter);
 
-      q?.addEventListener('input', filterList);
-
-      q?.addEventListener('keydown', (e) => {
-        if(e.key === 'Enter'){
-          e.preventDefault();
-          const first = filterList();
-          if(first) window.location.href = first.getAttribute('href');
-        }
-      });
-    </script>
-  </body>
-  </html>
+    filterBtns.forEach(function(btn){
+        btn.addEventListener('click', function(){
+            filterBtns.forEach(function(b){ b.classList.remove('active'); });
+            btn.classList.add('active');
+            activeFilter = btn.getAttribute('data-st');
+            applyFilter();
+        });
+    });
+})();
+</script>
+<?= $this->endSection() ?>

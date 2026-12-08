@@ -6,25 +6,44 @@ use App\Controllers\BaseController;
 
 class Perbaikan extends BaseController
 {
+    private function findUserPendaftaran($db): ?array
+    {
+        $idUser = (int) session()->get('id_user');
+        if ($idUser > 0) {
+            $row = $db->table('pendaftaran')
+                ->where('id_user', $idUser)
+                ->orderBy('id_pendaftaran', 'DESC')
+                ->get()
+                ->getRowArray();
+            if ($row) {
+                return $row;
+            }
+        }
+
+        $nisn = session()->get('nisn');
+        if (!empty($nisn)) {
+            return $db->table('pendaftaran')
+                ->where('nisn', $nisn)
+                ->orderBy('id_pendaftaran', 'DESC')
+                ->get()
+                ->getRowArray();
+        }
+
+        return null;
+    }
+
     public function index()
     {
-        // wajib login user
         if (!session()->get('login')) {
-            session()->setFlashdata('pesan', 'Anda belum login!');
+            session()->setFlashdata('pesan', 'Anda belum login.');
             return redirect()->to(base_url('auth/login'));
         }
 
         $db = db_connect();
-
-        // ambil pendaftaran user berdasarkan session
-        $pendaftaran = $db->table('pendaftaran')
-            ->where('nisn', session()->get('nisn'))
-            ->orderBy('id_pendaftaran', 'DESC')
-            ->get()
-            ->getRowArray();
+        $pendaftaran = $this->findUserPendaftaran($db);
 
         if (!$pendaftaran) {
-            session()->setFlashdata('pesan', 'Data pendaftaran tidak ditemukan.');
+            session()->setFlashdata('error', 'Data pendaftaran tidak ditemukan.');
             return redirect()->to(base_url('pendaftaran'));
         }
 
@@ -35,32 +54,27 @@ class Perbaikan extends BaseController
             ->getResultArray();
 
         $data = [
-            'title' => 'Perbaikan Dokumen',
-            'subtitle' => 'Upload Ulang Dokumen',
+            'title'       => 'Perbaikan Dokumen',
+            'subtitle'    => 'Unggah Ulang Berkas Persyaratan',
             'pendaftaran' => $pendaftaran,
-            'dokumen' => $dokumen,
+            'dokumen'     => $dokumen,
         ];
 
-        return view('perbaikan/index', $data);
+        return view('Perbaikan/index', $data);
     }
 
     public function upload()
     {
         if (!session()->get('login')) {
-            session()->setFlashdata('pesan', 'Anda belum login!');
+            session()->setFlashdata('pesan', 'Anda belum login.');
             return redirect()->to(base_url('auth/login'));
         }
 
         $db = db_connect();
-
-        $pendaftaran = $db->table('pendaftaran')
-            ->where('nisn', session()->get('nisn'))
-            ->orderBy('id_pendaftaran', 'DESC')
-            ->get()
-            ->getRowArray();
+        $pendaftaran = $this->findUserPendaftaran($db);
 
         if (!$pendaftaran) {
-            session()->setFlashdata('pesan', 'Data pendaftaran tidak ditemukan.');
+            session()->setFlashdata('error', 'Data pendaftaran tidak ditemukan.');
             return redirect()->to(base_url('pendaftaran'));
         }
 
@@ -70,7 +84,6 @@ class Perbaikan extends BaseController
             return redirect()->back();
         }
 
-        // ambil dokumen yang dipilih
         $dok = $db->table('tbl_dokumen')
             ->where('id', $idDok)
             ->where('pendaftaran_id', $pendaftaran['id_pendaftaran'])
@@ -84,36 +97,32 @@ class Perbaikan extends BaseController
 
         $file = $this->request->getFile('file_dokumen');
         if (!$file || !$file->isValid()) {
-            session()->setFlashdata('pesan', 'File upload tidak valid.');
+            session()->setFlashdata('pesan', 'Berkas unggahan tidak valid.');
             return redirect()->back();
         }
 
-        $allowed = ['pdf','jpg','jpeg','png'];
+        $allowed = ['pdf', 'jpg', 'jpeg', 'png'];
         $ext = strtolower($file->getClientExtension());
         if (!in_array($ext, $allowed, true)) {
-            session()->setFlashdata('pesan', 'Format file harus PDF/JPG/JPEG/PNG.');
+            session()->setFlashdata('pesan', 'Format berkas wajib PDF, JPG, JPEG, atau PNG.');
             return redirect()->back();
         }
 
-        // folder upload
-        $uploadDir = WRITEPATH . 'uploads/ppdb';
+        $uploadDir = FCPATH . 'uploads/ppdb';
         if (!is_dir($uploadDir)) {
             mkdir($uploadDir, 0775, true);
         }
 
         $newName = $file->getRandomName();
         if (!$file->move($uploadDir, $newName)) {
-            session()->setFlashdata('pesan', 'Gagal memindahkan file.');
+            session()->setFlashdata('pesan', 'Gagal memindahkan berkas ke server.');
             return redirect()->back();
         }
 
-        // path yang disimpan ke DB (public access biasanya pakai symlink/writable->public)
-        // kamu sebelumnya pakai "uploads/ppdb/{name}" jadi kita konsisten
         $newPath = "uploads/ppdb/{$newName}";
 
         $db->transBegin();
         try {
-            // update dokumen jadi pending lagi
             $db->table('tbl_dokumen')
                 ->where('id', $idDok)
                 ->update([
@@ -121,14 +130,12 @@ class Perbaikan extends BaseController
                     'status'    => 'pending',
                 ]);
 
-            // update status pendaftaran jadi submit (menunggu dicek admin lagi)
             $db->table('pendaftaran')
                 ->where('id_pendaftaran', $pendaftaran['id_pendaftaran'])
                 ->update([
                     'status' => 'submit',
                 ]);
 
-            // log
             $db->table('tbl_log')->insert([
                 'pendaftaran_id' => $pendaftaran['id_pendaftaran'],
                 'user_id'        => session()->get('id_user') ?? null,
@@ -137,16 +144,15 @@ class Perbaikan extends BaseController
             ]);
 
             if ($db->transStatus() === false) {
-                throw new \Exception('Transaksi gagal.');
+                throw new \Exception('Transaksi database gagal.');
             }
 
             $db->transCommit();
-            session()->setFlashdata('pesan', 'Berhasil upload ulang. Status kembali menunggu verifikasi admin.');
+            session()->setFlashdata('success', 'Berkas ' . ($dok['jenis'] ?? '') . ' berhasil diunggah ulang dan kembali menunggu verifikasi panitia.');
             return redirect()->to(base_url('validasi'));
-
         } catch (\Throwable $e) {
             $db->transRollback();
-            session()->setFlashdata('pesan', 'Gagal upload ulang: ' . $e->getMessage());
+            session()->setFlashdata('pesan', 'Gagal mengunggah ulang berkas: ' . $e->getMessage());
             return redirect()->back();
         }
     }

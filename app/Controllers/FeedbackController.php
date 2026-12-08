@@ -86,7 +86,7 @@ class FeedbackController extends BaseController
 
         $this->feedbackModel->insert($data);
 
-        return redirect()->to('/feedback')->with('success', 'Feedback berhasil dikirim. Terima kasih!');
+        return redirect()->to(base_url('feedback'))->with('success', 'Masukan Anda berhasil dikirim. Terima kasih atas partisipasi Anda.');
     }
 
 }

@@ -49,13 +49,27 @@ class Auth extends BaseController
             $user = $this->ModelAuth->login_user($email, $password);
 
             if ($user) {
+                $fotoPath = $user['foto'] ?? null;
+                try {
+                    $db = db_connect();
+                    $prof = $db->table('tbl_user_profile')
+                        ->where('id_user', $user['id_user'])
+                        ->get()
+                        ->getRowArray();
+                    if (!empty($prof['foto'])) {
+                        $fotoPath = 'uploads/profile/' . $prof['foto'];
+                    }
+                } catch (\Throwable $e) {
+                    // ignore profile lookup issues
+                }
+
                 // SET SESSION
                 session()->set([
-                    'login'     => true,          // kamu pakai ini
+                    'login'     => true,
                     'id_user'   => $user['id_user'],
                     'nama_user' => $user['nama_user'],
                     'email'     => $user['email'],
-                    'foto'      => $user['foto'] ?? null,
+                    'foto'      => $fotoPath,
                     'level'     => $user['level'] ?? 'user'
                 ]);
 
